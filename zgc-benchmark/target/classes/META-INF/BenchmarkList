@@ -1,0 +1,2 @@
+JMH S 25 org.example.HeapBenchmark S 56 org.example.jmh_generated.HeapBenchmark_allocate_jmhTest S 8 allocate S 10 Throughput I 1 1 A 1 1 1 E I 1 5 T 3 5 s E I 1 5 T 3 5 s E I 1 3 E E E E E M 2 10 objectSize 1 16 xAAMAIDA0AA===== 15 retainedObjects 1 16 2AQNAUDAzAgNAA== U 7 SECONDS E E 
+JMH S 23 org.example.MyBenchmark S 56 org.example.jmh_generated.MyBenchmark_testMethod_jmhTest S 10 testMethod S 10 Throughput E A 1 1 1 E E E E E E E E E E E E E E E E E 

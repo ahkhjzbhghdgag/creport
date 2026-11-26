@@ -1,0 +1,100 @@
+# JMH version: 1.37
+# VM version: JDK 17.0.4.1, Java HotSpot(TM) 64-Bit Server VM, 17.0.4.1+1-LTS-2
+# VM invoker: C:\Program Files\Java\jdk-17.0.4.1\bin\java.exe
+# VM options: -XX:+UseZGC -Xms1024m -Xmx1024m -Xlog:gc*:file=../logs/retention_20261125_115849/zgc_retention_16384_run2.log
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 5 s each
+# Measurement: 5 iterations, 5 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: org.example.HeapBenchmark.allocate
+# Parameters: (objectSize = 1024, retainedObjects = 16384)
+
+# Run progress: 0.00% complete, ETA 00:00:50
+# Fork: 1 of 1
+# Warmup Iteration   1: 9098620.233 ops/s
+# Warmup Iteration   2: 10585961.240 ops/s
+# Warmup Iteration   3: 9996180.991 ops/s
+# Warmup Iteration   4: 7521065.543 ops/s
+# Warmup Iteration   5: 7880854.227 ops/s
+Iteration   1: 8436174.475 ops/s
+                 gc.alloc.rate:      8366.228 MB/sec
+                 gc.alloc.rate.norm: 1040.000 B/op
+                 gc.count:           200.000 counts
+                 gc.time:            990.000 ms
+
+Iteration   2: 7987395.601 ops/s
+                 gc.alloc.rate:      7921.080 MB/sec
+                 gc.alloc.rate.norm: 1040.000 B/op
+                 gc.count:           200.000 counts
+                 gc.time:            1005.000 ms
+
+Iteration   3: 8900054.854 ops/s
+                 gc.alloc.rate:      8826.273 MB/sec
+                 gc.alloc.rate.norm: 1040.000 B/op
+                 gc.count:           200.000 counts
+                 gc.time:            962.000 ms
+
+Iteration   4: 10548741.778 ops/s
+                 gc.alloc.rate:      10461.888 MB/sec
+                 gc.alloc.rate.norm: 1040.000 B/op
+                 gc.count:           274.000 counts
+                 gc.time:            1069.000 ms
+
+Iteration   5: 10598433.782 ops/s
+                 gc.alloc.rate:      10510.211 MB/sec
+                 gc.alloc.rate.norm: 1040.000 B/op
+                 gc.count:           266.000 counts
+                 gc.time:            1045.000 ms
+
+
+
+Result "org.example.HeapBenchmark.allocate":
+  9294160.098 ¡À(99.9%) 4666353.223 ops/s [Average]
+  (min, avg, max) = (7987395.601, 9294160.098, 10598433.782), stdev = 1211837.113
+  CI (99.9%): [4627806.875, 13960513.321] (assumes normal distribution)
+
+Secondary result "org.example.HeapBenchmark.allocate:gc.alloc.rate":
+  9217.136 ¡À(99.9%) 4627.998 MB/sec [Average]
+  (min, avg, max) = (7921.080, 9217.136, 10510.211), stdev = 1201.876
+  CI (99.9%): [4589.138, 13845.134] (assumes normal distribution)
+
+Secondary result "org.example.HeapBenchmark.allocate:gc.alloc.rate.norm":
+  1040.000 ¡À(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (1040.000, 1040.000, 1040.000), stdev = 0.001
+  CI (99.9%): [1040.000, 1040.000] (assumes normal distribution)
+
+Secondary result "org.example.HeapBenchmark.allocate:gc.count":
+  1140.000 ¡À(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (200.000, 228.000, 274.000), stdev = 38.445
+  CI (99.9%): [1140.000, 1140.000] (assumes normal distribution)
+
+Secondary result "org.example.HeapBenchmark.allocate:gc.time":
+  5071.000 ¡À(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (962.000, 1014.200, 1069.000), stdev = 42.857
+  CI (99.9%): [5071.000, 5071.000] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:50
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                  (objectSize)  (retainedObjects)   Mode  Cnt        Score         Error   Units
+HeapBenchmark.allocate                             1024              16384  thrpt    5  9294160.098 ¡À 4666353.223   ops/s
+HeapBenchmark.allocate:gc.alloc.rate               1024              16384  thrpt    5     9217.136 ¡À    4627.998  MB/sec
+HeapBenchmark.allocate:gc.alloc.rate.norm          1024              16384  thrpt    5     1040.000 ¡À       0.001    B/op
+HeapBenchmark.allocate:gc.count                    1024              16384  thrpt    5     1140.000                counts
+HeapBenchmark.allocate:gc.time                     1024              16384  thrpt    5     5071.000                    ms
+
+Benchmark result is saved to D:\ZGC-Research\results\retention_20261125_115849\zgc_retention_16384_run2.json

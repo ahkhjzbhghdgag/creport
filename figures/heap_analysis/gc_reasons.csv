@@ -1,0 +1,34 @@
+﻿heap_mib,run,reason,count
+1024,1,Warmup,3
+1024,1,Allocation Rate,320
+1024,1,Allocation Stall,445
+1024,2,Warmup,3
+1024,2,Allocation Rate,289
+1024,2,Allocation Stall,459
+1024,3,Warmup,3
+1024,3,Allocation Rate,272
+1024,3,Allocation Stall,445
+2048,1,Warmup,3
+2048,1,Allocation Rate,495
+2048,2,Warmup,3
+2048,2,Allocation Rate,495
+2048,3,Warmup,3
+2048,3,Allocation Rate,482
+256,1,Warmup,3
+256,1,Allocation Stall,1351
+256,1,Allocation Rate,230
+256,2,Warmup,3
+256,2,Allocation Stall,1344
+256,2,Allocation Rate,194
+256,3,Warmup,3
+256,3,Allocation Stall,1559
+256,3,Allocation Rate,190
+512,1,Warmup,3
+512,1,Allocation Rate,268
+512,1,Allocation Stall,907
+512,2,Warmup,3
+512,2,Allocation Stall,904
+512,2,Allocation Rate,253
+512,3,Warmup,3
+512,3,Allocation Rate,256
+512,3,Allocation Stall,902
