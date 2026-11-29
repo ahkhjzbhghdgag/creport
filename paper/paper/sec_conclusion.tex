@@ -1,0 +1,36 @@
+\needspace{6\baselineskip}
+\section{Conclusion}
+\label{sec:conclusion}
+
+This report restated the design space of Sections~7.4--7.8 of
+\citet{aho2007} (heap management, reachability, trace-based collection,
+short-pause collection, and the advanced topics of concurrency, partial
+relocation, conservative collection, and weak references) and measured how
+three production runtimes occupy it. G1 composes generational organisation with
+region-based copying and controls its pauses by choosing how much to evacuate.
+ZGC composes region-based copying with coloured pointers and load barriers,
+removes everything but root scanning from its pauses, and pays in barriers,
+headroom, and reported memory. CPython composes reference counting with a
+generational cycle collector, the only part of the system that traces.
+
+The results answer the three questions. Heap capacity changes both collectors,
+but differently. ZGC's throughput rises with the heap because its concurrent work
+depends on the live set, while G1's rises only once the young generation
+absorbs the live set, and its median pause grows because each evacuation has
+more to copy. Raising retention from 0 to 100\% changes G1 throughput by a
+factor of two at 512 MiB and by 14\% at 1024 MiB, because the relevant quantity
+is lifetime relative to nursery capacity; ZGC, having no nursery, is insensitive
+to it. The
+comparison between a pause-targeted and a concurrent collector depends on which
+resource is spent rather than on how long a pause lasts. At 512 MiB, G1 spends 50\%
+of the time in pauses, ZGC 28\% in allocation stalls and 0.04\% in pauses, and
+ZGC's throughput is 2.6 times higher in the same batch.
+
+The same measurements constrain how such comparisons should be reported.
+Absolute throughput moved by almost a factor of two between batches on one
+machine while internal time ratios stayed within a percentage point, so
+reporting the best batch would have overstated the difference and comparing
+batches would have invented one. Interleaving the runtimes, marking the
+measurement window, and reporting shares made the comparison defensible. Future
+work should add collector CPU time, fragmentation, page faults, and request
+latency, and repeat the retention experiment on a generational ZGC.

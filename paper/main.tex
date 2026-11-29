@@ -1,0 +1,71 @@
+\documentclass[acmsmall,nonacm]{acmart}
+
+\settopmatter{printacmref=false,printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{needspace}
+
+\graphicspath{{figures/}}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+
+\title[GC Trade-offs: Throughput, Pause Time, and Memory]{From Classic Algorithms to Modern Runtimes: Trade-offs in Garbage Collection Throughput, Pause Time, and Memory Use}
+
+\author{XIONG Zhouqin}
+\affiliation{%
+  \institution{CS323 Compilers, 2026 Fall}
+  \city{Shanghai}
+  \country{China}}
+\author{ZHU Yanning}
+\affiliation{%
+  \institution{CS323 Compilers, 2026 Fall}
+  \city{Shanghai}
+  \country{China}}
+\author{LIU Yinuo}
+\affiliation{%
+  \institution{CS323 Compilers, 2026 Fall}
+  \city{Shanghai}
+  \country{China}}
+
+\begin{abstract}
+\input{sec_abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sec_intro}
+\input{sec_background}
+\input{sec_algorithms}
+\input{sec_runtimes}
+\input{sec_evaluation}
+\input{sec_discussion}
+\input{sec_conclusion}
+
+\clearpage
+\nocite{%
+  WOS:001539192600098,WOS:000317544500003,WOS:000277465500008,
+  WOS:000393150400041,WOS:000222043400004,WOS:000187357200006,
+  WOS:A1995BF24N00008,WOS:A1992HV82600005,WOS:000171882200002,
+  WOS:A1995BF24N00013,WOS:A1992KQ19500012,WOS:000225276700022,
+  WOS:000178979200020,WOS:A1995RF78400028,WOS:000244448800008,
+  WOS:000167256600005,WOS:000165049300035,WOS:A1995QP14200001,
+  WOS:000180302800097,WOS:A1992LF69700022,WOS:000168128400012,
+  WOS:000083962000001,WOS:000166617500008,WOS:A1994NP75400018%
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

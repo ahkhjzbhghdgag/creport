@@ -1,0 +1,51 @@
+\documentclass[acmsmall,nonacm]{acmart}
+
+\settopmatter{printacmref=false,printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{needspace}
+
+\graphicspath{{figures/}}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+
+\title[GC Trade-offs: Throughput, Pause Time, and Memory]{From Classic Algorithms to Modern Runtimes: Trade-offs in Garbage Collection Throughput, Pause Time, and Memory Use}
+
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{CS323 Compilers, 2026 Fall}
+  \city{Shanghai}
+  \country{China}}
+
+\begin{abstract}
+\input{sec_abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sec_intro}
+\input{sec_background}
+\input{sec_algorithms}
+\input{sec_runtimes}
+\input{sec_evaluation}
+\input{sec_discussion}
+\input{sec_conclusion}
+
+\enlargethispage{\baselineskip}
+\bibliographystyle{ACM-Reference-Format}
+\vspace*{-6pt}
+\bibliography{references}
+
+\end{document}

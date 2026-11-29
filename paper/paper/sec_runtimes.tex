@@ -1,0 +1,175 @@
+\section{Modern Runtimes}
+\label{sec:runtimes}
+
+The three runtimes examined here are not implementations of the five
+algorithms in isolation; each is a composition, chosen to fit a language, a
+programming model, and a set of service-level expectations.
+Table~\ref{tab:runtimes} summarises the composition, and
+Figure~\ref{fig:runtimes} shows the two structural ideas that the rest of the
+section refers to: G1's heap of equal-sized regions, and ZGC's cycle of short
+stop-the-world phases separated by long concurrent phases.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_runtimes.pdf}
+\caption{Mechanisms of the two Java collectors. (a) G1 divides the heap into
+equal-sized regions and gives each region a role (eden, survivor, old); a
+collection evacuates a chosen set of regions. (b) A ZGC cycle in JDK~17 has
+three stop-the-world phases, each lasting microseconds, and does marking,
+reference processing, relocation-set selection, and relocation concurrently
+with the application.}
+\label{fig:runtimes}
+\end{figure*}
+
+\subsection{G1: a generational, region-based collector}
+\label{sec:g1}
+
+G1 partitions the heap into a set of equally sized regions, each a contiguous
+range of virtual memory. Region size is chosen so that there are roughly 2048
+regions and is a power of two between 1 and 32 MB \cite{oracle-g1}. Regions
+are the unit of allocation and reclamation, and their roles are not fixed: a
+region can be eden, survivor, or old, and the set of old regions that G1
+evacuates changes from collection to collection. The arrangement differs from the classical schemes of
+Section~\ref{sec:classical}, where the generations are contiguous and their
+boundaries move.
+
+G1 alternates between a young-only phase and a space-reclamation phase. In the
+young-only phase, normal young collections evacuate the eden regions and
+promote survivors. When the occupancy of the old generation crosses a
+threshold, a young collection is started as a \emph{concurrent start}, which
+also begins a concurrent marking cycle. Marking runs concurrently with the
+application, and it is bracketed by two short stop-the-world pauses,
+\emph{Remark} and \emph{Cleanup}, which finish the mark and identify the old
+regions that are worth evacuating. The space-reclamation phase then performs a
+sequence of \emph{mixed} collections that evacuate both young regions and the
+selected old regions \cite{oracle-g1,printezis2000}.
+
+The pause-time target is a tuning goal, not a guarantee. G1 tries to meet
+\texttt{-XX:MaxGCPauseMillis} (200 ms by default) with high probability by
+choosing how many regions to evacuate, and Oracle's documentation states that
+G1 is not a real-time collector \cite{oracle-g1}. The target is met by doing
+less work per collection, not by making the work intrinsically short: a region
+full of live data is expensive to evacuate and cannot be evacuated halfway.
+
+
+G1 is therefore a copying collector embedded in a generational organisation:
+evacuation compacts within a region and then reuses it, while a region too full
+of live data is not chosen. Humongous objects occupy a contiguous run of
+regions and are handled separately \cite{oracle-g1}.
+
+\subsection{ZGC in JDK 17: concurrency as the design centre}
+\label{sec:zgc}
+
+ZGC is a concurrent, region-based, compacting collector. In JDK~17 it is
+single-generation: every collection considers the whole heap
+\cite{jep333,jep377}. Its stated goals are pause times that do not exceed
+10 ms, heaps from a few hundred megabytes to many terabytes, and no more than
+15\% throughput reduction relative to G1 \cite{jep333}. The pause times do not
+grow with the heap because the stop-the-world phases are limited to root
+scanning: marking, reference processing, selection of the relocation set, and
+relocation itself all run while application threads continue.
+
+The mechanism that makes this possible is the combination of coloured object
+pointers and load barriers. A pointer carries, in bits that are not part of the
+address, metadata describing what the collector knows about the object it
+refers to. A load barrier is a short sequence injected wherever the application
+loads a reference from an object. It inspects the metadata, and if the pointer
+is stale it takes the slow path, which updates the pointer or helps with
+relocation \cite{jep333,zgc-deepdive}. Because the application may hold a stale
+pointer at any moment, the collector can move an object without stopping the
+world, and it can reclaim the memory of a region before every pointer into it
+has been fixed.
+
+ZGC pays for this concurrency in three ways. First, the barriers are executed on
+application threads, so throughput falls relative to a collector without them;
+the JEP's own budget of 15\% acknowledges this. Second, relocation needs free
+memory to move objects into, so the collector must keep heap headroom, and if
+allocation outpaces collection the application thread that cannot obtain a page
+\emph{stalls} until the collector frees one. Third, the implementation in JDK
+17 maps the same physical heap into three virtual address ranges, so that
+pointers of different colours can be used without masking. This multi-mapping
+can inflate the memory that the operating system reports for the process to
+about three times the heap \cite{jep439,zgc-deepdive}. JDK~17
+therefore also illustrates the difference between \emph{reported} footprint and
+\emph{physical} footprint, which Section~\ref{sec:memory} takes up.
+
+Version matters for interpreting our numbers. Generational ZGC
+(\texttt{-XX:+ZGenerational}) was added in JDK~21 \cite{jep439}; it splits the
+heap into a young and an old generation, moves marking work from load barriers
+to store barriers, and abandons multi-mapped memory. In JDK~23 it became the
+default form of ZGC. Our measurements use JDK~17.0.4.1 with
+\texttt{-XX:+UseZGC}, which selects the non-generational collector, so the
+results describe that design and not the current one.
+
+\subsection{CPython: reference counting plus a cycle collector}
+\label{sec:cpython}
+
+CPython's primary mechanism is reference counting: every object carries a
+reference count, and an object whose count falls to zero is deallocated
+immediately. CPython implements the scheme of Section~\ref{sec:refcount} without
+deferred processing, and it gives the language its prompt release of
+resources. Because
+reference counting cannot reclaim cycles, CPython adds a tracing collector that
+looks only for cycles \cite{pythongc,stinner-gc}. The collector maintains three
+generations of container objects; a collection of generation~0 is triggered
+when the number of net allocations since the last collection exceeds the first
+threshold, and surviving objects are promoted. The third generation, collected
+by \texttt{gc.collect()} with no argument, is the whole heap. Only objects that
+can contain references, such as lists, dictionaries, and instances, are
+tracked; an integer or a string cannot be part of a cycle and is reclaimed by
+its count alone.
+
+Our experiment shows three consequences of this design. First, the common path
+of an allocation-heavy program never runs the cycle collector at all: the
+allocation benchmark of Section~\ref{sec:workload} creates no cycles, and its
+measured cycle-collection count during the measurement window is zero. Second,
+the cycle collector's cost is proportional to the number of tracked container
+objects, not to the number of bytes, which makes its per-event cost small but
+not proportional to the garbage it finds. Third, CPython does not move objects;
+the collector is a mark-and-sweep of cycles, and the allocator
+(\texttt{pymalloc}) manages arenas of fixed-size blocks. Fragmentation is
+therefore possible in principle, and no compaction ever removes it.
+
+\subsection{The three runtimes side by side}
+\label{sec:runtimes-table}
+
+\begin{table*}[t]
+\centering
+\caption{How the three runtimes occupy the design space of
+Section~\ref{sec:classical}. The entries describe JDK~17.0.4.1 and CPython
+3.13.9, the versions used in our experiments; later versions of both differ.}
+\label{tab:runtimes}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.90in}p{1.32in}p{1.32in}p{1.22in}@{}}
+\toprule
+Property & G1 (JDK 17) & ZGC (JDK 17) & CPython 3.13 \\
+\midrule
+Reclamation basis & unreachability, traced concurrently & unreachability, traced
+concurrently & reference count; cycles found by tracing \\
+Heap organisation & regions with young and old roles; generational &
+regions; single generation & arenas of fixed-size blocks; no movement \\
+Movement & evacuation (copy) of selected regions & relocation (copy) of selected
+regions & none \\
+Stop-the-world work & young and mixed evacuations; Remark; Cleanup & root
+scanning only (Mark Start, Mark End, Relocate Start) & none for reference
+counting; the cycle collector runs synchronously on the allocating thread \\
+Concurrency mechanism & concurrent marking; SATB-style barriers & coloured
+pointers and load barriers & none; the GIL serialises threads \\
+Pause target & \texttt{MaxGCPauseMillis}, 200 ms by default & 10 ms goal,
+independent of heap size & not applicable \\
+Space overhead & one heap; remembered sets per region & one heap plus
+multi-mapped virtual views; relocation headroom & one count per object; cycle
+collector's bookkeeping \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:runtimes} makes the design positions explicit. G1 and ZGC use
+the same primitive, copying live objects out of a chosen set of regions, but
+schedule it differently. G1 stops the world for the evacuation and controls
+the pause by choosing fewer regions; ZGC evacuates concurrently and
+controls the pause by removing everything except root scanning from the pause.
+CPython avoids the question by not tracing on the common path, at the cost of
+reference-count updates on every assignment and a cycle collector that must
+exist as a safety net.

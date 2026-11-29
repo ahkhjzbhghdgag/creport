@@ -1,0 +1,20 @@
+\needspace{6\baselineskip}
+\section{Conclusion}
+\label{sec:conclusion}
+
+The classical collection techniques appear in the three runtimes as
+combinations. G1 uses generational, region-based evacuation;
+JDK~17 ZGC relocates concurrently using coloured pointers and load barriers;
+CPython supplements reference counting with cycle collection.
+
+In our heap sweep, larger heaps reduced the recorded ZGC allocation-stall
+share, while G1's median pause increased. In the retention experiment, G1
+throughput fell by 50\% at 512 MiB and 14\% at 1024 MiB between 0 and 100\%
+retention. In the marked 512 MiB rerun, median G1 and ZGC pauses were 3.948
+and 0.005 ms, and the median ZGC allocation stall was 8.603 ms. These event
+durations do not measure request latency.
+
+The results depend on a single machine and synthetic workloads; absolute
+throughput also varied substantially between batches. Future work should
+measure collector CPU time, fragmentation, page faults, and request latency,
+and repeat the retention experiment with Generational ZGC.

@@ -1,0 +1,19 @@
+Garbage collection (GC) is the part of a language runtime that decides when
+heap memory is reused, and every design choice about it trades one resource
+for another. This report revisits the design space described in Sections
+7.4--7.8 of \emph{Compilers: Principles, Techniques, and Tools} and asks how
+three production runtimes instantiate it. We first summarise mark-and-sweep,
+mark-compact and copying, generational, and reference-counting collectors in a
+common cost model, then measure Java's G1 and ZGC (Oracle JDK 17.0.4.1) and
+CPython's cycle collector (3.13.9) on one machine with a single-threaded
+allocation workload, four heap sizes, three object-retention ratios, and a
+synthetic cycle workload. ZGC's stop-the-world pauses are two to three orders
+of magnitude shorter than G1's (0.005 ms against 3.9 ms median at 512 MiB in
+the phase-marked rerun), but ZGC spends up to 28\% of the same measurement
+window in allocation stalls and reports a working set about two to three times
+the heap. G1's cost appears almost entirely as young-collection pause time. At
+512 MiB, raising retention from 0 to 100\% turns a 14.0 into a 7.0 M ops/s
+workload. CPython's cycle collector has a median event duration
+of 0.07--0.10 ms for 100,000 self-referential objects. None of the three
+collectors is cheapest on every resource: which one is cheaper depends on the
+heap size and on how long the workload's objects live.

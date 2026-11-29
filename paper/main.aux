@@ -1,0 +1,255 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand*\HyPL@Entry[1]{}
+\citation{WOS:A1992LF69700002,WOS:000434678100020}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{toc}{\contentsline {section}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Research questions}{1}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Scope and contributions}{1}{section*.3}\protected@file@percent }
+\citation{WOS:A1993LM90500003}
+\citation{WOS:000257820400004}
+\citation{WOS:001035802800001}
+\citation{WOS:000257820400004,WOS:001035802800001}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background}{2}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{2}{Background}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The heap and the memory manager}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:heap}{{2.1}{2}{The heap and the memory manager}{subsection.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Reachability}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:reachability}{{2.2}{2}{Reachability}{subsection.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Stop-the-world, incremental, parallel, and concurrent}{2}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:concurrency-modes}{{2.3}{2}{Stop-the-world, incremental, parallel, and concurrent}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}What we measure}{2}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:metrics}{{2.4}{2}{What we measure}{subsection.2.4}{}}
+\citation{WOS:A1992LF69700002}
+\citation{WOS:A1992LF69700002}
+\citation{WOS:000243246500006,WOS:000278402900004}
+\citation{WOS:A1992LF69700002,WOS:A1991FE85600026}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}What a comparison can and cannot show}{3}{subsection.2.5}\protected@file@percent }
+\newlabel{sec:comparison-limits}{{2.5}{3}{What a comparison can and cannot show}{subsection.2.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Classical Collection Algorithms}{3}{section.3}\protected@file@percent }
+\newlabel{sec:classical}{{3}{3}{Classical Collection Algorithms}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Mark-and-sweep}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:marksweep}{{3.1}{3}{Mark-and-sweep}{subsection.3.1}{}}
+\citation{WOS:A1992LF69700002}
+\citation{WOS:000181361400004}
+\citation{WOS:A1992LF69700002,WOS:000083510800027}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The classical algorithms as heap transformations. (a) Marking starts at the roots and shades everything reachable; the two objects labelled $E$ and $F$ form a cycle that nothing points to. (b) Sweeping returns the unmarked cells to the allocator but does not move the survivors, so the free space can be fragmented. (c) A copying collector moves the survivors into a contiguous to-space and abandons the whole from-space. (d) A generational collector separates young objects from mature ones, promotes survivors, and must record references from the old generation into the young one.\relax }}{4}{figure.caption.4}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:algorithms}{{1}{4}{The classical algorithms as heap transformations. (a) Marking starts at the roots and shades everything reachable; the two objects labelled $E$ and $F$ form a cycle that nothing points to. (b) Sweeping returns the unmarked cells to the allocator but does not move the survivors, so the free space can be fragmented. (c) A copying collector moves the survivors into a contiguous to-space and abandons the whole from-space. (d) A generational collector separates young objects from mature ones, promotes survivors, and must record references from the old generation into the young one.\relax }{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Mark-compact}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:markcompact}{{3.2}{4}{Mark-compact}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Copying collection}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:copying}{{3.3}{4}{Copying collection}{subsection.3.3}{}}
+\citation{WOS:000083510800027}
+\citation{WOS:000222020100004}
+\citation{WOS:A1997YE49200016}
+\citation{WOS:000434678100020}
+\citation{WOS:000266033900008}
+\citation{WOS:000434678100020}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Generational collection}{5}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:generational}{{3.4}{5}{Generational collection}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Reference counting}{5}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:refcount}{{3.5}{5}{Reference counting}{subsection.3.5}{}}
+\citation{WOS:A1992LF69700002}
+\citation{WOS:000257820400003}
+\citation{WOS:000434678100020,WOS:001035802800001}
+\citation{WOS:000434678100020}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces The classical algorithms in a common cost model. Collection work depends on the live data, the heap size, or reference updates.\relax }}{6}{table.caption.5}\protected@file@percent }
+\newlabel{tab:algorithms}{{1}{6}{The classical algorithms in a common cost model. Collection work depends on the live data, the heap size, or reference updates.\relax }{table.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Comparative Analysis}{6}{section.4}\protected@file@percent }
+\newlabel{sec:comparative}{{4}{6}{Comparative Analysis}{section.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Modern Runtimes}{6}{section.5}\protected@file@percent }
+\newlabel{sec:runtimes}{{5}{6}{Modern Runtimes}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}G1: a generational, region-based collector}{6}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:g1}{{5.1}{6}{G1: a generational, region-based collector}{subsection.5.1}{}}
+\citation{WOS:000434678100020}
+\citation{WOS:001035802800001}
+\citation{WOS:001035802800001}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Mechanisms of the two Java collectors. (a) G1 divides the heap into equal-sized regions and gives each region a role (eden, survivor, old); a collection evacuates a chosen set of regions. (b) A ZGC cycle in JDK\nonbreakingspace 17 has three stop-the-world phases, each lasting microseconds, and does marking, reference processing, relocation-set selection, and relocation concurrently with the application.\relax }}{7}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:runtimes}{{2}{7}{Mechanisms of the two Java collectors. (a) G1 divides the heap into equal-sized regions and gives each region a role (eden, survivor, old); a collection evacuates a chosen set of regions. (b) A ZGC cycle in JDK~17 has three stop-the-world phases, each lasting microseconds, and does marking, reference processing, relocation-set selection, and relocation concurrently with the application.\relax }{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}ZGC in JDK 17: concurrency as the design centre}{7}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:zgc}{{5.2}{7}{ZGC in JDK 17: concurrency as the design centre}{subsection.5.2}{}}
+\citation{WOS:000434678100020}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces How the three runtimes occupy the design space of Section\nonbreakingspace \ref  {sec:classical}. The entries describe JDK\nonbreakingspace 17.0.4.1 and CPython 3.13.9, the versions used in our experiments; later versions of both differ.\relax }}{8}{table.caption.7}\protected@file@percent }
+\newlabel{tab:runtimes}{{2}{8}{How the three runtimes occupy the design space of Section~\ref {sec:classical}. The entries describe JDK~17.0.4.1 and CPython 3.13.9, the versions used in our experiments; later versions of both differ.\relax }{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}CPython: reference counting plus a cycle collector}{8}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:cpython}{{5.3}{8}{CPython: reference counting plus a cycle collector}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}The three runtimes side by side}{8}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:runtimes-table}{{5.4}{8}{The three runtimes side by side}{subsection.5.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Experimental platform and workloads. The JVM and CPython workloads have the same shape but not the same object representation, so their throughput numbers are not comparable.\relax }}{9}{table.caption.8}\protected@file@percent }
+\newlabel{tab:platform}{{3}{9}{Experimental platform and workloads. The JVM and CPython workloads have the same shape but not the same object representation, so their throughput numbers are not comparable.\relax }{table.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Evaluation}{9}{section.6}\protected@file@percent }
+\newlabel{sec:evaluation}{{6}{9}{Evaluation}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Questions and design}{9}{subsection.6.1}\protected@file@percent }
+\newlabel{sec:design}{{6.1}{9}{Questions and design}{subsection.6.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Platform and workload}{9}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:workload}{{6.2}{9}{Platform and workload}{subsection.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Measurement method}{9}{subsection.6.3}\protected@file@percent }
+\newlabel{sec:method}{{6.3}{9}{Measurement method}{subsection.6.3}{}}
+\citation{WOS:001035802800001}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Heap sweep on 25 November (three forks per configuration). Throughput is the JMH mean with its 99.9\% confidence interval. Pause and stall figures are pooled over the last 25 s of each fork, an approximation to the measurement window. ``Share'' is the summed duration divided by the window length; for ZGC the stop-the-world share and the allocation-stall share are separate, and the two must not be added because they can overlap.\relax }}{10}{table.caption.9}\protected@file@percent }
+\newlabel{tab:heapsweep}{{4}{10}{Heap sweep on 25 November (three forks per configuration). Throughput is the JMH mean with its 99.9\% confidence interval. Pause and stall figures are pooled over the last 25 s of each fork, an approximation to the measurement window. ``Share'' is the summed duration divided by the window length; for ZGC the stop-the-world share and the allocation-stall share are separate, and the two must not be added because they can overlap.\relax }{table.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Heap sweep. (a) Throughput of the allocation workload; filled symbols are the 25 November sweep with their 99.9\% confidence intervals, open symbols are the 512 and 1024 MiB configurations re-run in four later batches on the same machine, and show how much the absolute level moves between batches. (b) The share of the measurement window during which the benchmark thread was stopped by G1, or waiting for memory in ZGC. ZGC's stop-the-world share is 0.02--0.05\% throughout and is invisible at this scale.\relax }}{10}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:heap}{{3}{10}{Heap sweep. (a) Throughput of the allocation workload; filled symbols are the 25 November sweep with their 99.9\% confidence intervals, open symbols are the 512 and 1024 MiB configurations re-run in four later batches on the same machine, and show how much the absolute level moves between batches. (b) The share of the measurement window during which the benchmark thread was stopped by G1, or waiting for memory in ZGC. ZGC's stop-the-world share is 0.02--0.05\% throughout and is invisible at this scale.\relax }{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Heap capacity}{10}{subsection.6.4}\protected@file@percent }
+\newlabel{sec:results}{{6.4}{10}{Heap capacity}{subsection.6.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Retention experiment. The horizontal axis is the percentage of new objects that enter the 65{,}536-entry ring. (a, b) Throughput at 512 and 1024 MiB; (c, d) the share of the measurement window in which the benchmark thread was stopped (G1) or waiting for memory (ZGC). The 512 MiB G1 curve loses half of its throughput as retention rises, while the same workload at 1024 MiB and both ZGC curves change less.\relax }}{11}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:retention}{{4}{11}{Retention experiment. The horizontal axis is the percentage of new objects that enter the 65{,}536-entry ring. (a, b) Throughput at 512 and 1024 MiB; (c, d) the share of the measurement window in which the benchmark thread was stopped (G1) or waiting for memory (ZGC). The 512 MiB G1 curve loses half of its throughput as retention rises, while the same workload at 1024 MiB and both ZGC curves change less.\relax }{figure.caption.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Object lifetime and retention}{11}{subsection.6.5}\protected@file@percent }
+\newlabel{sec:retention}{{6.5}{11}{Object lifetime and retention}{subsection.6.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Retention experiment: p99 G1 and ZGC stop-the-world events (top, logarithmic scale) and ZGC allocation stalls (bottom). Each configuration pools events from three forks over the entire JVM lifetime, including startup and warmup. Retention is the fraction of new objects entering the ring, not the measured survival rate. Percentiles use nearest rank. Stalls are not STW pauses and may overlap them.\relax }}{12}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:retention-p99}{{5}{12}{Retention experiment: p99 G1 and ZGC stop-the-world events (top, logarithmic scale) and ZGC allocation stalls (bottom). Each configuration pools events from three forks over the entire JVM lifetime, including startup and warmup. Retention is the fraction of new objects entering the ring, not the measured survival rate. Percentiles use nearest rank. Stalls are not STW pauses and may overlap them.\relax }{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces The 512 MiB phase-marked rerun. Top: event durations on a logarithmic scale, pooled across three forks and restricted to measurement windows with a 10 ms boundary margin. There are 9885 G1 pauses, 5313 ZGC pause phases, and 1491 ZGC allocation stalls; p95 and p99 use nearest rank. Bottom: mean throughput across the three forks, with individual fork means as points and sample standard deviations as error bars. G1 ran before ZGC.\relax }}{13}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:measurement-rerun}{{6}{13}{The 512 MiB phase-marked rerun. Top: event durations on a logarithmic scale, pooled across three forks and restricted to measurement windows with a 10 ms boundary margin. There are 9885 G1 pauses, 5313 ZGC pause phases, and 1491 ZGC allocation stalls; p95 and p99 use nearest rank. Bottom: mean throughput across the three forks, with individual fork means as points and sample standard deviations as error bars. G1 ran before ZGC.\relax }{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Pauses, stalls, and the shape of a cycle}{13}{subsection.6.6}\protected@file@percent }
+\newlabel{sec:timeline}{{6.6}{13}{Pauses, stalls, and the shape of a cycle}{subsection.6.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Empirical cumulative distributions of logged events in the 512 MiB phase-marked rerun. Events are pooled over three forks and must fall inside measurement windows with a 10 ms boundary margin. Each curve is normalised by its own event count; the horizontal axis is logarithmic. The distributions describe event durations, not request-level latency.\relax }}{14}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:measurement-cdf}{{7}{14}{Empirical cumulative distributions of logged events in the 512 MiB phase-marked rerun. Events are pooled over three forks and must fall inside measurement windows with a 10 ms boundary margin. Each curve is normalised by its own event count; the horizontal axis is logarithmic. The distributions describe event durations, not request-level latency.\relax }{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces A 250 ms window of the 512 MiB rerun, drawn from the GC log with the iteration markers as the time origin. Each block includes a benchmark-thread row, green while it runs and white while it is stopped (G1) or stalled (ZGC). ZGC's stop-the-world phases are drawn as ticks because each lasts 4--15 microseconds, thinner than a plotted line.\relax }}{14}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:timeline}{{8}{14}{A 250 ms window of the 512 MiB rerun, drawn from the GC log with the iteration markers as the time origin. Each block includes a benchmark-thread row, green while it runs and white while it is stopped (G1) or stalled (ZGC). ZGC's stop-the-world phases are drawn as ticks because each lasts 4--15 microseconds, thinner than a plotted line.\relax }{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Reported peak working set in a separate batch. Bars show the mean of three fork values; points show the individual values and error bars show their sample standard deviation. The last observed Windows peak was sampled every 0.1 s. ZGC multi-mapping can inflate the reported value.\relax }}{15}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:working-set}{{9}{15}{Reported peak working set in a separate batch. Bars show the mean of three fork values; points show the individual values and error bars show their sample standard deviation. The last observed Windows peak was sampled every 0.1 s. ZGC multi-mapping can inflate the reported value.\relax }{figure.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Cycle-collection events in CPython. (a) Every event of the four runs; the black bar is the median. Generation-1 collections, marked with an open circle, are the four events that also examine the older generation. (b) The same data as empirical cumulative distributions; the three runs of 27 November are nearly identical, and the 25 November run has a heavier tail.\relax }}{15}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:cpython}{{10}{15}{Cycle-collection events in CPython. (a) Every event of the four runs; the black bar is the median. Generation-1 collections, marked with an open circle, are the four events that also examine the older generation. (b) The same data as empirical cumulative distributions; the three runs of 27 November are nearly identical, and the 25 November run has a heavier tail.\relax }{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Footprint}{15}{subsection.6.7}\protected@file@percent }
+\newlabel{sec:memory}{{6.7}{15}{Footprint}{subsection.6.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}The CPython cycle collector}{15}{subsection.6.8}\protected@file@percent }
+\newlabel{sec:cpython-results}{{6.8}{15}{The CPython cycle collector}{subsection.6.8}{}}
+\citation{WOS:000257820400004}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Throughput of the 512 MiB configurations across six batches on the same machine. G1 and ZGC use three forks per configuration; CPython uses three processes. The shaded batch is excluded from the throughput analysis: one of its Python iterations took 3501 s instead of 5 s, which is consistent with a suspension during the run. The between-batch spread reaches almost a factor of two.\relax }}{16}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:variability}{{11}{16}{Throughput of the 512 MiB configurations across six batches on the same machine. G1 and ZGC use three forks per configuration; CPython uses three processes. The shaded batch is excluded from the throughput analysis: one of its Python iterations took 3501 s instead of 5 s, which is consistent with a suspension during the run. The between-batch spread reaches almost a factor of two.\relax }{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}Batch-to-batch variability}{16}{subsection.6.9}\protected@file@percent }
+\newlabel{sec:variability}{{6.9}{16}{Batch-to-batch variability}{subsection.6.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{16}{section.7}\protected@file@percent }
+\newlabel{sec:discussion}{{7}{16}{Discussion}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}What the measurements support}{16}{subsection.7.1}\protected@file@percent }
+\newlabel{sec:findings}{{7.1}{16}{What the measurements support}{subsection.7.1}{}}
+\citation{WOS:001035802800001}
+\citation{WOS:A1992LF69700002}
+\citation{WOS:000434678100020}
+\citation{WOS:000083510800027}
+\citation{WOS:000257820400004}
+\citation{WOS:000295732300002}
+\citation{WOS:000309113200008}
+\citation{WOS:000354774800025}
+\citation{WOS:000279357500013}
+\citation{WOS:000484544500299,WOS:000630901400264}
+\citation{WOS:000507708500003}
+\citation{WOS:000202972100030,WOS:000475656400015}
+\citation{WOS:000268225000038}
+\citation{WOS:000247453800012}
+\citation{WOS:001035802800001}
+\citation{WOS:A1996VK36900004,WOS:000172837500077}
+\citation{WOS:000265019400020}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Implications for the compiler}{17}{subsection.7.2}\protected@file@percent }
+\newlabel{sec:compiler}{{7.2}{17}{Implications for the compiler}{subsection.7.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Threats to validity}{17}{subsection.7.3}\protected@file@percent }
+\newlabel{sec:threats}{{7.3}{17}{Threats to validity}{subsection.7.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Relation to the literature}{17}{subsection.7.4}\protected@file@percent }
+\newlabel{sec:related}{{7.4}{17}{Relation to the literature}{subsection.7.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{18}{section.8}\protected@file@percent }
+\newlabel{sec:conclusion}{{8}{18}{Conclusion}{section.8}{}}
+\citation{WOS:001539192600098}
+\citation{WOS:000317544500003}
+\citation{WOS:000277465500008}
+\citation{WOS:000393150400041}
+\citation{WOS:000222043400004}
+\citation{WOS:000187357200006}
+\citation{WOS:A1995BF24N00008}
+\citation{WOS:A1992HV82600005}
+\citation{WOS:000171882200002}
+\citation{WOS:A1995BF24N00013}
+\citation{WOS:A1992KQ19500012}
+\citation{WOS:000225276700022}
+\citation{WOS:000178979200020}
+\citation{WOS:A1995RF78400028}
+\citation{WOS:000244448800008}
+\citation{WOS:000167256600005}
+\citation{WOS:000165049300035}
+\citation{WOS:A1995QP14200001}
+\citation{WOS:000180302800097}
+\citation{WOS:A1992LF69700022}
+\citation{WOS:000168128400012}
+\citation{WOS:000083962000001}
+\citation{WOS:000166617500008}
+\citation{WOS:A1994NP75400018}
+\bibstyle{ACM-Reference-Format}
+\bibdata{references}
+\bibcite{WOS:000083962000001}{{1}{1999}{{Amsaleg et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1995BF24N00013}{{2}{1995}{{Armstrong and Virding}}{{}}}
+\bibcite{WOS:A1995RF78400028}{{3}{1995}{{BARRETT and ZORN}}{{}}}
+\bibcite{WOS:000257820400003}{{4}{2008}{{Blackburn and McKinley}}{{}}}
+\bibcite{WOS:000166617500008}{{5}{2001}{{Boehm}}{{}}}
+\bibcite{WOS:000167256600005}{{6}{2001}{{Brown}}{{}}}
+\bibcite{WOS:000434678100020}{{7}{2018}{{Bruno and Ferreira}}{{}}}
+\bibcite{WOS:A1991FE85600026}{{8}{1991}{{CARLSSON et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000244448800008}{{9}{2006}{{Chang and Wellings}}{{}}}
+\bibcite{WOS:000222043400004}{{10}{2004}{{Detlefs}}{{}}}
+\bibcite{WOS:000243246500006}{{11}{2007}{{Gao et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1992KQ19500012}{{12}{1992}{{GOLDBERG}}{{}}}
+\bibcite{WOS:000630901400264}{{13}{2018}{{Grgic et~al\mbox  {.}}}{{}}}
+\@writefile{toc}{\contentsline {section}{References}{19}{section*.20}\protected@file@percent }
+\bibcite{WOS:A1992HV82600005}{{14}{1992}{{HERLIHY and MOSS}}{{}}}
+\bibcite{WOS:000178979200020}{{15}{2002}{{Hertz et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000278402900004}{{16}{2010}{{Hesselink and Lali}}{{}}}
+\bibcite{WOS:A1997YE49200016}{{17}{1997}{{Hudson et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000181361400004}{{18}{2003}{{Hudson and Moss}}{{}}}
+\bibcite{WOS:000171882200002}{{19}{2000}{{Iosif and Sisto}}{{}}}
+\bibcite{WOS:000268225000038}{{20}{2009}{{Joao et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1995QP14200001}{{21}{1995}{{KAFURA et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000277465500008}{{22}{2009}{{Kalibera et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000295732300002}{{23}{2011}{{Kalibera et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000507708500003}{{24}{2020}{{Kang and Lee}}{{}}}
+\bibcite{WOS:A1992LF69700022}{{25}{1992}{{KOLODNER and WEIHL}}{{}}}
+\bibcite{WOS:001539192600098}{{26}{2025}{{Le~Pham et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000309113200008}{{27}{2012}{{Liu et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000180302800097}{{28}{2002}{{Lowry and Munro}}{{}}}
+\bibcite{WOS:000168128400012}{{29}{2000}{{Moreau}}{{}}}
+\bibcite{WOS:000172837500077}{{30}{2001}{{Munro et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000354774800025}{{31}{2014}{{Nguyen et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000265019400020}{{32}{2009}{{Nguyen and Ruys}}{{}}}
+\bibcite{WOS:000187357200006}{{33}{2004}{{Pfeffer et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1996VK36900004}{{34}{1996}{{Piquer}}{{}}}
+\bibcite{WOS:000257820400004}{{35}{2008}{{Pizlo et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000279357500013}{{36}{2010}{{Pizlo et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1995BF24N00008}{{37}{1995}{{Plainfosse and Shapiro}}{{}}}
+\bibcite{WOS:000225276700022}{{38}{2005}{{Podhorszki}}{{}}}
+\bibcite{WOS:000484544500299}{{39}{2019}{{Pufek et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1994NP75400018}{{40}{1994}{{REINHOLD}}{{}}}
+\bibcite{WOS:000247453800012}{{41}{2007}{{Soman and Krintz}}{{}}}
+\bibcite{WOS:000165049300035}{{42}{2000}{{Srisa-an et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000083510800027}{{43}{1999}{{Stefanovic et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:001035802800001}{{44}{2023}{{Tavakolisomeh et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000317544500003}{{45}{2013}{{Tong and Lau}}{{}}}
+\bibcite{WOS:000266033900008}{{46}{2008}{{Trancon~y Widemann}}{{}}}
+\bibcite{WOS:000202972100030}{{47}{2006}{{Vechev et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000222020100004}{{48}{2004}{{Velasco et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1992LF69700002}{{49}{1992}{{WILSON}}{{}}}
+\bibcite{WOS:000393150400041}{{50}{2010}{{Yang et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:000475656400015}{{51}{2019}{{Zakowski et~al\mbox  {.}}}{{}}}
+\bibcite{WOS:A1993LM90500003}{{52}{1993}{{ZORN}}{{}}}
+\newlabel{tocindent-1}{0pt}
+\newlabel{tocindent0}{0pt}
+\newlabel{tocindent1}{4.65pt}
+\newlabel{tocindent2}{11.5pt}
+\newlabel{tocindent3}{0pt}
+\newlabel{tocindent4}{0pt}
+\newlabel{tocindent5}{0pt}
+\newlabel{TotPages}{{22}{22}{}{page.22}{}}
+\gdef \@abspage@last{22}

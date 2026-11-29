@@ -1,0 +1,80 @@
+\section{Introduction}
+\label{sec:intro}
+
+A compiler's job does not end when it emits code: the generated program still
+has to obtain and release memory while it runs. Section~7 of
+\citet{aho2007} therefore moves from storage organisation and stack frames to
+the heap, and to the question of who is responsible for returning heap objects
+to the allocator. In an unmanaged language the programmer calls
+\emph{free} or \emph{delete}; the failure modes of that arrangement
+are dangling references, double frees, and memory that is never released. A
+\emph{garbage collector} replaces those calls with a runtime component that
+determines, by analysing the object graph, which objects can no longer be
+reached by the running program, and recycles them.
+
+The collector is not free. It consumes processor time that the application
+could have used, it may stop application threads while it works, it needs heap
+space to operate, and its bookkeeping costs memory and bandwidth. These costs
+cannot all be minimised at once. Collecting more often reduces the peak heap
+but increases total collector work; moving objects removes fragmentation but
+costs copying and requires address-space headroom; doing work concurrently
+shortens pauses but steals throughput from the application. Section~7.5 of
+\citet{aho2007} makes this explicit by listing the design goals of a collector
+(correctness, completeness, throughput, pause time, space, and locality) and
+observing that no collector optimises all of them.
+
+The report has an expository goal and an empirical one. The first is to
+present the classical
+collectors of Sections~7.5--7.7 (reference counting, mark-and-sweep,
+mark-compact, copying, generational, and incremental) as a single design space,
+and to show how Section~7.8's advanced topics (parallel and concurrent
+collection, partial relocation, conservative collection, and weak references)
+generalise that space. The second is to examine how three widely used
+runtimes occupy that space, and to measure the consequences on one
+machine. We study Java's G1 and ZGC in Oracle JDK 17.0.4.1 and the
+reference-counting plus cycle-collecting scheme of CPython 3.13.9. These three
+were chosen because they answer the same question differently. G1 is a
+generational, region-based collector with a pause-time target; ZGC in JDK
+17 is a non-generational, concurrent, compacting collector whose stop-the-world
+phases are limited to root scanning; CPython has no tracing collector on the
+common path, and uses reference counting for immediacy, with a
+generational cycle collector as a supplement.
+
+\paragraph{Research questions}
+We ask three questions, following the plan of the project.
+\begin{description}
+  \item[RQ1] How does heap capacity change the throughput and the pause or
+  stall behaviour of a collector?
+  \item[RQ2] How does the lifetime of objects (here, the fraction of new
+  objects that enter a long-lived working set) change the relative cost of
+  a generational and a non-generational collector?
+  \item[RQ3] How do the pauses of a concurrent collector compare with those of
+  a pause-targeted collector, and what does a concurrent collector make the
+  application pay instead?
+\end{description}
+
+\paragraph{Contributions}
+The report makes four contributions. (i) It restates Sections 7.4--7.8 as a
+taxonomy whose axes are the unit of reclamation, the movement of objects, the
+trigger, and the concurrency of the collector, and it gives a cost model in
+which each classical algorithm is a point in that space
+(Sections~\ref{sec:background}--\ref{sec:comparative}). (ii) It maps three
+production runtimes onto that taxonomy using their documentation and, where
+relevant, their source-level behaviour (Section~\ref{sec:runtimes}).
+(iii) It reports a controlled study with four heap sizes, three retention
+ratios, repeated batches, and a phase-marked rerun that isolates the
+measurement window from JVM startup and warmup
+(Section~\ref{sec:evaluation}). (iv) It separates what such a study can
+conclude from what it cannot, and documents a batch-to-batch variability of
+almost a factor of two that would have supported a false conclusion if it had
+been ignored (Section~\ref{sec:variability}).
+
+\paragraph{Scope and non-goals}
+We do not rank languages or collectors. The Java and Python workloads are
+similar in shape but not in object representation, execution model, or timing
+instrumentation, and Python has no heap limit comparable to \texttt{-Xmx}. We
+also did not measure collector CPU time, fragmentation, page faults, or
+request-level latency; Section~\ref{sec:threats} lists them as limitations. All
+quantitative statements about G1 and ZGC refer to JDK 17.0.4.1, in which ZGC is
+not generational; Generational ZGC arrived in JDK 21 \cite{jep439}, and its
+behaviour differs.

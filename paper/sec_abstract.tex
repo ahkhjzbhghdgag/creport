@@ -1,0 +1,13 @@
+Garbage collection (GC) trades processor time, pause latency, and memory for
+automatic reclamation. We review classical collection algorithms, then study
+Java's G1 and ZGC (Oracle JDK 17.0.4.1) and CPython's cycle collector (3.13.9).
+Our single-machine experiments vary JVM heap size and object retention and
+include a synthetic Python cycle workload. In a phase-marked 512 MiB rerun,
+median G1 and ZGC pauses were 3.948 and 0.005 ms, respectively. ZGC allocation
+stalls had an 8.603 ms median and occupied 17.4\% of the recorded measurement
+window. In a separate retention experiment, G1 throughput at 512 MiB fell from
+13.99 to 7.01 M ops/s as the fraction of new objects retained rose from 0 to
+100\%. CPython cycle-collection events had medians of 0.07--0.10 ms across four
+runs. A separate working-set batch reported higher values for ZGC than G1,
+although ZGC's multi-mapping complicates physical-memory comparisons. These
+results describe the tested workloads, not a ranking across runtimes.

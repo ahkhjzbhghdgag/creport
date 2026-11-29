@@ -1,0 +1,129 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the measurements support}
+\label{sec:findings}
+
+Five conclusions follow from Sections~\ref{sec:results}--\ref{sec:variability}.
+
+\emph{(1) A pause and an allocation stall are different kinds of lost time.} At
+256 MiB, G1 stopped the benchmark thread for 52.3\% of the window and ZGC for
+0.05\%, yet ZGC's thread waited for memory during 51.4\% of the same window. A
+comparison that reports only pauses puts these configurations three orders of
+magnitude apart; one that reports the time the application could not progress
+puts them nearly level, and the second figure reflects lost application time.
+Section~7.5 of \citet{aho2007} draws the same distinction between pause time
+and throughput.
+
+\emph{(2) The benefit of a generational organisation depends on the ratio of
+object lifetime to nursery capacity.} The same workload at 512 MiB lost 50\% of
+its G1 throughput when retention rose from 0 to 100\%; at 1024 MiB it lost 14\%.
+At 512 MiB the observed eden capacity at full retention was 57 MiB, smaller than
+the 64 MiB an object must survive before the ring overwrites it, so every object
+was promoted. At 25\% retention the lifetime is four times longer (about
+256 MiB) and the eden was 152 MiB, so retained objects were promoted there too.
+Because only a quarter of allocations enter the ring, the old generation and
+the marking rate were intermediate (163 regions and 305 cycles per fork,
+against 75 and zero at 0\%). At 1024 MiB the eden was 543 MiB, longer than the
+256 MiB lifetime at 25\%, so retained objects died in the nursery during the
+measurement window and no marking cycle ran. The operational form of the weak generational
+hypothesis is therefore ``most objects die before they leave the nursery'',
+which involves the collector's sizing decision as much as the program's
+allocation pattern.
+
+\emph{(3) Concurrency moves the cost of collection.} ZGC's stop-the-world
+share is 0.02--0.05\% at every heap size, but its concurrent phases consume
+processor time in parallel with the application. It needs headroom to relocate
+into, and it pays with allocation stalls and with the throughput budget that
+JEP~333 limits to 15\% below G1 \cite{jep333}. The stalls shrink as the heap
+grows, from 51.4\% of the window at 256 MiB to zero at 2048 MiB, where the
+collector kept pace with the application.
+
+\emph{(4) Reference counting gives immediacy and needs a supplement.} CPython's
+cycle collector reclaims 10{,}000 objects that pure reference counting cannot,
+in 0.6 ms, and its automatic events cost 0.07--0.10 ms at the median. The cost falls
+elsewhere: every assignment maintains a count, the allocation benchmark
+never triggered a cycle collection because it created no cycles, and memory is
+released by a cascade on the thread that performed the last assignment.
+
+\emph{(5) No collector is cheapest on every resource.} ZGC gives the shortest
+pauses and, in our batch, the highest throughput at every heap size, at the cost
+of about two to three times the reported memory and of allocation stalls when
+the heap is small. G1 uses less memory and a simpler object model, but its
+pauses reach 13 ms at the 99th percentile. CPython releases memory promptly,
+pays for it with a count update on every assignment, and still needs a tracing
+supplement. Each production
+runtime examined here is a composition because its designers chose which
+resource their workloads can afford to spend.
+
+\subsection{Implications for the compiler}
+\label{sec:compiler}
+
+The collector is not a library the compiler can ignore. Every barrier in
+Section~\ref{sec:runtimes} is code the compiler emits: ZGC's load barrier is
+injected by the JIT wherever a reference field is read \cite{jep333}, write
+barriers are emitted at every reference store, and a precise collector needs a
+stack map at every safepoint. These are code-generation obligations of the kind
+described in Chapter~8 of \citet{aho2007}, and they constrain the object model,
+the calling convention, and optimisation. A barrier on every load limits the
+freedom to keep references in registers, and a moving collector forbids
+exposing addresses to code the compiler does not control.
+
+\subsection{Threats to validity}
+\label{sec:threats}
+
+\emph{Construct validity.} Throughput is measured on a synthetic
+single-threaded allocation loop that exercises allocation, promotion, and
+marking, but not pointer chasing, large objects, or multiple threads. The Java
+and Python workloads have different object representations, so their
+throughputs are never compared. Peak working set is an operating-system
+statistic, not the collector's footprint, and for ZGC it is inflated by
+multi-mapping. Log timestamps have millisecond resolution in the early batches;
+ZGC's 4--15 microsecond phases are at the edge of that resolution, which is why
+Figure~\ref{fig:timeline} draws them as ticks. The heap was small enough that
+paging never mattered, although a collector can be designed to avoid it
+\cite{hertz2005}.
+
+\emph{Internal validity.} Batch-to-batch variation is the largest threat: the
+machine was suspended during one batch, and even without that event absolute
+throughput moved by up to a factor of 1.9 across batches while internal time
+ratios stayed stable. Runs were not pinned to cores, the processor frequency
+was not fixed, and the three forks of a configuration are three processes on
+one machine. JMH's 99.9\% confidence interval assumes approximately normal
+variation across forks and understates the uncertainty when the machine drifts.
+The CPython measurement has 50 events per run, so its p99 is the maximum.
+
+\emph{External validity.} All measurements come from one machine, one operating
+system, one JDK, and one Python version. ZGC in JDK~17 is non-generational;
+Generational ZGC in JDK~21 and later differs in exactly the respects that the
+retention experiment probes \cite{jep439}. G1's adaptive sizing, and therefore
+the eden capacities that explain the retention result, depend on the JDK
+version and heap geometry. The conclusions about ratios should transfer; the
+numbers should not.
+
+\emph{Conclusion validity.} We did not measure collector CPU time,
+fragmentation, page faults, or request-level latency, so no claim depends on
+them, and ``cost'' is always qualified by the metric that measured it.
+
+\subsection{Relation to the literature}
+\label{sec:related}
+
+The algorithms of Section~\ref{sec:classical} are standard; \citet{cohen1981},
+\citet{wilson1992}, and \citet{jones2023} cover them in more depth. Our
+contribution there is organisational: Table~\ref{tab:algorithms} separates the
+quantity that collection work is proportional to from the way the work is
+scheduled. \citet{hertz2006} built Merlin to generate object-lifetime traces and
+showed how sensitive collectors are to lifetime distributions; our retention
+experiment is a controlled version of that question and reaches the same
+qualitative conclusion. \citet{blackburn2006} argued that Java benchmarks must
+be representative and reported with their configuration, and \citet{georges2007}
+that Java performance comparisons require statistical rigour. The batch
+variability of Section~\ref{sec:variability} is a reminder of the first, and our
+three-fork design a small-scale application of the second. For concurrent
+collectors, \citet{pizlo2008} compared real-time collectors on pause time,
+throughput, and space, and \citet{kalibera2011} analysed when real-time
+collection is schedulable; both treat a pause bound as a scheduling property,
+as we do. Recent work specialises collectors to workload structure, for example
+request-private collection \cite{qiu2025} and application-specific collectors
+\cite{soman2007}; our results support its premise, since the collector that is
+best for one retention ratio is not best for another.

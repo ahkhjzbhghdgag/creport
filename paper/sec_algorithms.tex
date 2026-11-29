@@ -1,0 +1,212 @@
+\section{Classical Collection Algorithms}
+\label{sec:classical}
+
+Figure~\ref{fig:algorithms} fixes the vocabulary for the rest of the report.
+Four operations appear in every collector that follows: establishing which
+objects are reachable, reclaiming the rest, deciding when to run, and (if
+objects move) updating references. The classical algorithms differ in which of
+these they perform at collection time, in how much of the heap they touch, and
+in whether they move objects.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_algorithms.pdf}
+\caption{The classical algorithms as heap transformations. (a) Marking starts
+at the roots and shades everything reachable; the two objects labelled
+$E$ and $F$ form a cycle that nothing points to. (b) Sweeping returns the
+unmarked cells to the allocator but does not move the survivors, so the free
+space can be fragmented. (c) A copying collector moves the survivors into a
+contiguous to-space and abandons the whole from-space. (d) A generational
+collector separates young objects from mature ones, promotes survivors, and
+must record references from the old generation into the young one.}
+\Description{Four diagrams show tracing from roots, sweeping dead objects,
+copying survivors, and promotion between generations.}
+\label{fig:algorithms}
+\end{figure*}
+
+\subsection{Mark-and-sweep}
+\label{sec:marksweep}
+
+Mark-and-sweep works in two passes over the same heap
+\cite{WOS:A1992LF69700002}. \emph{Marking} performs a graph traversal from the roots and sets a
+mark bit in every object it reaches. \emph{Sweeping} walks the heap linearly and
+returns every unmarked object to a free list; the marks are then cleared for the
+next cycle.
+
+The cost model is asymmetric. Marking touches the live data and the references
+among it, so its cost is proportional to the size of the live set. Sweeping
+touches every cell of the heap, live or dead, so its cost is proportional to
+the heap size. A mostly live heap requires a full sweep to reclaim little
+space; the same sweep can reclaim more from a mostly dead heap. The traversal
+also needs a stack or an explicit work list, and a naive recursive
+implementation can overflow the machine stack on a long list. The
+classical remedy is pointer reversal, which stores the traversal state in the
+references themselves. Sweeping can be made \emph{lazy} by sweeping a little
+whenever the allocator needs a block \cite{WOS:A1992LF69700002}.
+
+Mark-and-sweep never moves an object, so the collector does not need to find or
+update references, and object addresses remain stable, which matters for code
+that hands addresses to native libraries. The drawback is external fragmentation.
+After many cycles the free list contains runs of many different sizes. An
+allocation of a large object may then fail even though the total free memory is
+sufficient, and locality degrades as surviving objects are scattered among
+holes. A non-moving collector can also run incrementally or concurrently. It
+must track reference changes so that reachable objects are not missed
+\cite{WOS:000243246500006,WOS:000278402900004}.
+
+\subsection{Mark-compact}
+\label{sec:markcompact}
+
+Mark-compact keeps the marking phase and replaces the sweep with a slide:
+live objects move to one end of the heap, so free space becomes one contiguous
+region and fragmentation disappears without a second semispace
+\cite{WOS:A1992LF69700002,WOS:A1991FE85600026}. The drawback is that every reference to a moved object must be
+updated. The classical Lisp~2 algorithm computes forwarding addresses, rewrites
+references, and then moves the objects.
+
+\subsection{Copying collection}
+\label{sec:copying}
+
+A copying collector divides the heap into two semispaces and allocates only
+from one of them \cite{WOS:A1992LF69700002}. When the active semispace is exhausted, the
+collector copies the reachable objects into the other semispace and makes the
+old one free. Cheney's algorithm performs the traversal breadth-first with two
+pointers into the to-space: a ``scan'' pointer that walks the copied objects
+and a ``free'' pointer at the end of the copied data. It needs no recursion
+and no explicit stack. Because it never visits a dead object except to notice
+that it has not been copied, its cost is proportional to the live set only, not
+to the heap. Allocation becomes a pointer bump, which is cheaper than any free
+list.
+
+Space and locality follow from the structure. The space overhead is one extra
+semispace, so the usable heap is half the reserved memory unless the collector
+can keep the two semispaces in virtual memory and commit only the active one.
+Because copying compacts, the survivor region is contiguous and allocation
+is fast and cache-friendly. The weakness is the reverse: a copying collector
+pays in proportion to the data that survives. A workload whose live set is
+large copies all of it at every collection, which is where a generational
+organisation helps. Sapphire is an example of a concurrent copying collector
+\cite{WOS:000181361400004}.
+
+\subsection{Generational collection}
+\label{sec:generational}
+
+The \emph{weak generational hypothesis} states that most objects die young
+\cite{WOS:A1992LF69700002,WOS:000083510800027}. If that is true, then a collector that examines
+the young part of the heap frequently and the old part rarely will do less
+work than one that examines everything. A generational collector therefore
+partitions the heap by age, allocates into a nursery (the young generation),
+and promotes objects that survive several nursery collections into a mature
+space. Nursery collections (often called minor collections) copy the few
+survivors into a survivor area or into the mature space; mature collections are
+rarer and more expensive.
+
+The partition creates a new problem. A minor collection must not reclaim a
+young object that is reachable only from an old object, so it has to know about
+references from the old generation into the young one. Scanning the whole old
+generation at every minor collection would defeat the purpose. The runtime
+therefore records such references as they are created, either with a write
+barrier that dirties a card in a card table or with a more precise remembered
+set. The minor collection treats the recorded slots as additional roots
+\cite{WOS:000083510800027}. This bookkeeping is the fixed cost of the generational
+organisation: every reference store executes barrier code, and the remembered
+set consumes memory. Promotion and nursery sizing are policy choices that
+affect collection cost \cite{WOS:000222020100004}.
+
+Collecting the mature space incrementally, instead of stopping for all of it
+at once, is the problem that the train algorithm addresses
+\cite{WOS:A1997YE49200016}.
+
+Generational collection is a heap organisation rather than a single algorithm,
+and in practice it is combined with either copying (a nursery that copies
+survivors) or mark-compact (a mature space that slides). G1, ZGC since JDK 21,
+and CPython's cycle collector are all generational in this sense, and their
+behaviour differs because the algorithms they combine it with differ.
+
+\subsection{Reference counting}
+\label{sec:refcount}
+
+A reference-counting collector stores in every object a count of the
+references that point to it \cite{WOS:000434678100020}. When a reference is created the
+count is incremented; when it is overwritten or destroyed the count is
+decremented. An object whose count reaches zero is reclaimed immediately,
+which in turn decrements the counts of the objects it referenced. Reclamation
+is thus \emph{incremental} by construction: there is no global traversal and no
+heap-sized pause, and an object is usually freed at the moment it becomes
+garbage, which is valuable when objects own scarce resources such as file
+descriptors.
+
+The same structure has three costs. First, every reference update executes
+count maintenance, so pointer-heavy code pays a constant tax that a tracing
+collector does not impose. Second, the decrement cascade can be arbitrarily
+long: freeing one object may free a chain of objects. The resulting work is
+done on the thread that performed the last assignment, which turns a small
+operation into a latency spike. Third, a pure reference-counting collector
+cannot reclaim a cycle: two unreachable objects that refer to each other keep
+each other's counts at one, so neither is ever freed. The standard fixes are
+either a tracing cycle collector run as a supplement (the CPython design
+discussed in Section~\ref{sec:cpython}) or a specialised cycle-detection
+algorithm \cite{WOS:000266033900008}.
+
+Deferred counting and coalescing both reappear in modern runtimes. \emph{Deferred} reference counting
+postpones the decrement work, for example by maintaining a zero-count list
+processed in batches, to bound the cascade \cite{WOS:000434678100020}. \emph{Coalescing}
+merges the count updates of a group of operations, reducing the number of times
+a count is written. Both accept delayed reclamation in exchange for smoother
+cost, the same trade a concurrent tracing collector makes when it lets garbage
+accumulate until the next cycle.
+
+\section{Comparative Analysis}
+\label{sec:comparative}
+
+Table~\ref{tab:algorithms} reduces the five algorithms to the properties that
+matter to a compiler writer choosing a runtime strategy. The rows are not
+rankings: each entry states a cost paid somewhere.
+
+\begin{table*}[t]
+\centering
+\caption{The classical algorithms in a common cost model. Collection work
+depends on the live data, the heap size, or reference updates.}
+\label{tab:algorithms}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.02in}
+>{\raggedright\arraybackslash}p{0.70in}
+>{\raggedright\arraybackslash}p{1.12in}
+>{\raggedright\arraybackslash}p{1.00in}
+>{\raggedright\arraybackslash}p{0.84in}@{}}
+\toprule
+Algorithm & Reclaims by & Where the work goes & Space overhead & Cycles \\
+\midrule
+Mark-and-sweep & unreachable from roots & marking $\propto$ live data; sweeping
+$\propto$ heap size & mark bits, free-list headers; one heap & reclaimed \\
+Mark-compact & unreachable, then slide & marking plus two passes over the
+live set & one heap, forwarding information & reclaimed \\
+Copying & unreachable, then copy & copying $\propto$ live data & one extra
+semispace (2$\times$) & reclaimed \\
+Generational & unreachable within an age group & minor collections
+$\propto$ young live data; remembered-set maintenance & nursery plus mature
+space; card table or bitmap & depends on collector \\
+Reference counting & count reaches zero & every reference update; cascading
+frees & one count field per object & \emph{not} reclaimed without a
+supplement \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The costs in Table~\ref{tab:algorithms} reflect classical techniques surveyed
+by Wilson \cite{WOS:A1992LF69700002}. Copying suits a small live set, mark-sweep can preserve
+object addresses, and mark-compact avoids a second semispace. Reference
+counting provides prompt reclamation but needs help with cycles. Generational
+organisation can be combined with these mechanisms. Immix illustrates a
+different combination: mark-region collection with opportunistic
+defragmentation \cite{WOS:000257820400003}.
+
+Pause behaviour does not follow from the table, because it depends on how the
+work is scheduled rather than on how much work there is. A copying collector
+that halts the application for the whole collection has a pause proportional to
+its live set; an incremental implementation divides the work into shorter
+slices and may require additional bookkeeping. Incremental collection,
+partial collection, and generational
+collection are ways of \emph{scheduling} the algorithms above, not new
+algorithms. Section~\ref{sec:runtimes} describes G1, ZGC, and CPython in both terms.

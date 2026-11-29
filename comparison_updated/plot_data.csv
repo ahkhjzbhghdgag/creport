@@ -1,0 +1,117 @@
+﻿figure,group,runtime,metric,index,value,unit
+1,256,G1,fork throughput,1,4.528192153377414,M ops/s
+1,256,G1,fork throughput,2,4.677386397300156,M ops/s
+1,256,G1,fork throughput,3,3.903873422659968,M ops/s
+1,512,G1,fork throughput,1,3.9568902340087684,M ops/s
+1,512,G1,fork throughput,2,3.4303212156079583,M ops/s
+1,512,G1,fork throughput,3,3.4322383670123795,M ops/s
+1,1024,G1,fork throughput,1,7.758128936386945,M ops/s
+1,1024,G1,fork throughput,2,7.163765739231845,M ops/s
+1,1024,G1,fork throughput,3,7.508484786625656,M ops/s
+1,2048,G1,fork throughput,1,8.42229209317997,M ops/s
+1,2048,G1,fork throughput,2,7.564231138009786,M ops/s
+1,2048,G1,fork throughput,3,7.501775183208842,M ops/s
+1,256,ZGC,fork throughput,1,5.587332661868146,M ops/s
+1,256,ZGC,fork throughput,2,5.623907864503281,M ops/s
+1,256,ZGC,fork throughput,3,5.695285410302993,M ops/s
+1,512,ZGC,fork throughput,1,9.378627406262549,M ops/s
+1,512,ZGC,fork throughput,2,9.15476387285803,M ops/s
+1,512,ZGC,fork throughput,3,9.162115131366546,M ops/s
+1,1024,ZGC,fork throughput,1,12.051180211445283,M ops/s
+1,1024,ZGC,fork throughput,2,12.005954250688408,M ops/s
+1,1024,ZGC,fork throughput,3,12.015270784020263,M ops/s
+1,2048,ZGC,fork throughput,1,13.477249978507771,M ops/s
+1,2048,ZGC,fork throughput,2,12.302673823186986,M ops/s
+1,2048,ZGC,fork throughput,3,12.894253800707325,M ops/s
+2,512/0,G1,fork throughput,1,13.978255860275093,M ops/s
+2,512/0,G1,fork throughput,2,14.019189470228168,M ops/s
+2,512/0,G1,fork throughput,3,13.96310230924694,M ops/s
+2,512/25,G1,fork throughput,1,9.830648474316241,M ops/s
+2,512/25,G1,fork throughput,2,9.868427907780065,M ops/s
+2,512/25,G1,fork throughput,3,9.877111472410078,M ops/s
+2,512/100,G1,fork throughput,1,7.015940230767239,M ops/s
+2,512/100,G1,fork throughput,2,6.982089440979649,M ops/s
+2,512/100,G1,fork throughput,3,7.028194052014489,M ops/s
+2,512/0,ZGC,fork throughput,1,9.260926569617054,M ops/s
+2,512/0,ZGC,fork throughput,2,9.282324316808827,M ops/s
+2,512/0,ZGC,fork throughput,3,9.27567186506228,M ops/s
+2,512/25,ZGC,fork throughput,1,9.102428475289956,M ops/s
+2,512/25,ZGC,fork throughput,2,9.07020005633196,M ops/s
+2,512/25,ZGC,fork throughput,3,9.10629570456998,M ops/s
+2,512/100,ZGC,fork throughput,1,9.322093954474067,M ops/s
+2,512/100,ZGC,fork throughput,2,9.341016719689184,M ops/s
+2,512/100,ZGC,fork throughput,3,9.344475698744672,M ops/s
+2,1024/0,G1,fork throughput,1,13.93959127826476,M ops/s
+2,1024/0,G1,fork throughput,2,13.87016729905737,M ops/s
+2,1024/0,G1,fork throughput,3,13.879060404993051,M ops/s
+2,1024/25,G1,fork throughput,1,12.096593160626085,M ops/s
+2,1024/25,G1,fork throughput,2,12.094711053411933,M ops/s
+2,1024/25,G1,fork throughput,3,12.112417971943366,M ops/s
+2,1024/100,G1,fork throughput,1,12.03471838595053,M ops/s
+2,1024/100,G1,fork throughput,2,11.84803223504737,M ops/s
+2,1024/100,G1,fork throughput,3,12.106647832513994,M ops/s
+2,1024/0,ZGC,fork throughput,1,12.083541895354164,M ops/s
+2,1024/0,ZGC,fork throughput,2,12.059390177865549,M ops/s
+2,1024/0,ZGC,fork throughput,3,12.06457921920829,M ops/s
+2,1024/25,ZGC,fork throughput,1,11.481795166979317,M ops/s
+2,1024/25,ZGC,fork throughput,2,11.510731299881602,M ops/s
+2,1024/25,ZGC,fork throughput,3,11.47843396215433,M ops/s
+2,1024/100,ZGC,fork throughput,1,12.16796019582023,M ops/s
+2,1024/100,ZGC,fork throughput,2,12.142274030628505,M ops/s
+2,1024/100,ZGC,fork throughput,3,12.183329831313483,M ops/s
+5,0,G1,round mean throughput,1,3.606483272209702,M ops/s
+5,1,G1,round mean throughput,1,6.9804232147791465,M ops/s
+5,1,G1,round mean throughput,2,7.018809587414605,M ops/s
+5,1,G1,round mean throughput,3,7.02874709702557,M ops/s
+5,2,G1,round mean throughput,1,7.0082278552149475,M ops/s
+5,2,G1,round mean throughput,2,7.016431302622855,M ops/s
+5,2,G1,round mean throughput,3,7.014425536875794,M ops/s
+5,3,G1,round mean throughput,1,5.412849634529484,M ops/s
+5,0,ZGC,round mean throughput,1,9.231835470162375,M ops/s
+5,1,ZGC,round mean throughput,1,9.312985856428448,M ops/s
+5,1,ZGC,round mean throughput,2,9.340965599630586,M ops/s
+5,1,ZGC,round mean throughput,3,9.354037510036127,M ops/s
+5,2,ZGC,round mean throughput,1,9.336206299596135,M ops/s
+5,2,ZGC,round mean throughput,2,9.319318467254439,M ops/s
+5,2,ZGC,round mean throughput,3,9.355588625070874,M ops/s
+5,3,ZGC,round mean throughput,1,9.097744794949076,M ops/s
+5,0,CPython,round mean throughput,1,5.354623712329684,M ops/s
+5,1,CPython,round mean throughput,1,6.204228799868657,M ops/s
+5,1,CPython,round mean throughput,2,6.383511333558478,M ops/s
+5,1,CPython,round mean throughput,3,6.377642139314088,M ops/s
+5,2,CPython,round mean throughput,1,6.212856131200211,M ops/s
+5,2,CPython,round mean throughput,2,6.334561650381406,M ops/s
+5,2,CPython,round mean throughput,3,6.399891241942458,M ops/s
+6,256,G1,peak working set,1,318.58984375,MiB
+6,256,G1,peak working set,2,314.3046875,MiB
+6,256,G1,peak working set,3,318.78515625,MiB
+6,512,G1,peak working set,1,592.4609375,MiB
+6,512,G1,peak working set,2,590.3515625,MiB
+6,512,G1,peak working set,3,591.66796875,MiB
+6,1024,G1,peak working set,1,1122.6328125,MiB
+6,1024,G1,peak working set,2,1122.3515625,MiB
+6,1024,G1,peak working set,3,1122.796875,MiB
+6,2048,G1,peak working set,1,1840.19921875,MiB
+6,2048,G1,peak working set,2,1839.30078125,MiB
+6,2048,G1,peak working set,3,1840.0546875,MiB
+6,256,ZGC,peak working set,1,751.6171875,MiB
+6,256,ZGC,peak working set,2,713.5546875,MiB
+6,256,ZGC,peak working set,3,766.0,MiB
+6,512,ZGC,peak working set,1,1567.50390625,MiB
+6,512,ZGC,peak working set,2,1551.1875,MiB
+6,512,ZGC,peak working set,3,1567.62109375,MiB
+6,1024,ZGC,peak working set,1,2916.21875,MiB
+6,1024,ZGC,peak working set,2,2935.94140625,MiB
+6,1024,ZGC,peak working set,3,2975.1875,MiB
+6,2048,ZGC,peak working set,1,4093.97265625,MiB
+6,2048,ZGC,peak working set,2,4176.78125,MiB
+6,2048,ZGC,peak working set,3,3804.8203125,MiB
+6,no heap cap,CPython,peak working set,1,92.95703125,MiB
+6,no heap cap,CPython,peak working set,2,92.6796875,MiB
+6,no heap cap,CPython,peak working set,3,91.73828125,MiB
+12,512 MiB,G1,fork throughput,1,5.295320113836322,M ops/s
+12,512 MiB,G1,fork throughput,2,5.462777258241519,M ops/s
+12,512 MiB,G1,fork throughput,3,5.480451531510611,M ops/s
+12,512 MiB,ZGC,fork throughput,1,9.085700079873238,M ops/s
+12,512 MiB,ZGC,fork throughput,2,9.12928315258055,M ops/s
+12,512 MiB,ZGC,fork throughput,3,9.078251152393442,M ops/s

@@ -1,0 +1,100 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{The heap and the memory manager}
+\label{sec:heap}
+
+Objects whose size or lifetime is not known at compile time are placed in the
+\emph{heap}, a region of memory managed at run time. A
+\emph{memory manager} keeps a record of which parts of the heap are in use; on
+allocation it finds a block of the requested size, and on deallocation it
+returns the block to the free pool. Allocators face two problems that matter here.
+\emph{Internal fragmentation} is space wasted inside an allocated block because
+the allocator rounds the request up to its block granularity. \emph{External
+fragmentation} is free memory that exists but is scattered in pieces too small
+for a future request, so that the total free space is sufficient while no
+single contiguous run is. Compaction, which moves live objects together,
+removes external fragmentation and requires the collector to find and update
+every reference to a moved object.
+
+\subsection{Reachability}
+\label{sec:reachability}
+
+The standard approximation to ``still usable'' is \emph{reachability}. The
+program's registers, its stack frames, and its global and static variables
+form the \emph{root set}. Objects are nodes in a directed graph whose edges are
+references stored in fields or array elements. An object is reachable if some
+path leads to it from a root. Reachable objects must be preserved; unreachable
+ones are \emph{garbage} and may be recycled. Reachability has two awkward cases. An unreachable object can still be part of
+a cycle: two objects that refer to each other are unreachable if no root
+reaches either, and a collector that only looks at local reference counts
+misses this. A collector that is not
+\emph{precise} about which words are references must treat any word that looks
+like a pointer as one. A conservative C or C++ collector that scans the stack
+may therefore retain objects that are dead \cite{WOS:A1993LM90500003}. Java
+and Python's cycle collector are precise; both know the layout of every object
+they scan.
+
+\subsection{Stop-the-world, incremental, parallel, and concurrent}
+\label{sec:concurrency-modes}
+
+A collector that runs while the application is halted is
+\emph{stop-the-world} (STW). Halting makes the object graph stable and the
+implementation simple, but the halt is directly visible as latency. An
+\emph{incremental} collector interleaves short
+slices of collection with execution. A \emph{parallel} collector uses several
+collector threads while the application is stopped, shortening the pause
+without changing its structure. A \emph{concurrent} collector runs
+concurrently with the application and must therefore tolerate the graph
+changing underneath it. A write barrier can record modified references, while
+a read barrier intercepts loads \cite{WOS:000257820400004}. ZGC combines load
+barriers with coloured pointers \cite{WOS:001035802800001}.
+A concurrent collector may still need STW phases to establish a snapshot and
+finish marking. Their duration depends on the implementation and the roots
+that must be processed.
+
+\subsection{What we measure}
+\label{sec:metrics}
+
+The following metrics describe different costs and should be reported
+separately \cite{WOS:000257820400004,WOS:001035802800001}.
+
+\emph{Throughput} is the rate at which the application completes work, here
+reported in millions of operations per second (M ops/s). It is the only metric
+that includes every cost the collector imposes: pause time, barrier overhead,
+and the contention of concurrent collector threads.
+
+\emph{Pause} is the duration of one interval during which application threads
+are stopped by the collector. We report the median (p50), the 95th and 99th
+percentiles by the nearest-rank method, and the maximum. A pause distribution
+is not summarised by its mean: a collector with a 1 ms mean and a 200 ms
+maximum is unusable for an interactive service.
+
+\emph{Pause share} is the sum of logged pause durations in a measurement window
+divided by the window length. It estimates the fraction of the window spent in
+the selected STW events; it is neither collector CPU time nor request latency.
+
+\emph{Allocation stall} is an interval during which an application thread that
+wants to allocate cannot obtain memory and waits for the collector to free
+some. A stall is not a pause: other application threads may continue, and the
+thread is waiting, not stopped. It is nevertheless lost application time, and a
+collector that eliminates pauses can still impose stalls. We report stall
+counts, durations, and the \emph{stall share} of the window, and we never add
+pause and stall time together, because the two can overlap in time.
+
+\emph{Footprint} is the memory the runtime occupies. We report the operating
+system's peak working set per process. For ZGC multi-mapped memory can inflate
+this figure (Section~\ref{sec:zgc}), so it measures reported
+occupancy, not necessarily physical residency.
+
+\subsection{What a comparison can and cannot show}
+\label{sec:comparison-limits}
+
+The numbers in this report fall into two classes, and they support different
+claims. A
+\emph{within-runtime} comparison holds the language, the object representation,
+and the measurement tool fixed, and varies one knob (heap size, collector,
+retention ratio). A \emph{cross-runtime} comparison holds only the shape of the
+workload fixed, so it cannot attribute a difference to the collector: the
+interpreter or JIT, the object header, and the timing method also differ. We
+therefore use cross-runtime numbers as case descriptions, never as a ranking.

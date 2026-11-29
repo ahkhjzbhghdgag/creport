@@ -1,0 +1,376 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Questions and design}
+\label{sec:design}
+
+The experiment is designed around RQ1--RQ3 of Section~\ref{sec:intro}. Three
+factors are varied: the collector (G1 or ZGC in the JVM; reference counting
+with cycle collection in CPython), the heap size (256, 512, 1024, and
+2048 MiB for the JVM), and the retention ratio of the workload (0, 25, or
+100\% of new objects entering a long-lived working set). The response variables
+are throughput, pause and stall distributions, the share of the measurement
+window during which the application thread is stopped or waiting, and the peak
+working set.
+
+The design is deliberately narrow. One workload shape is used throughout, so
+that a difference between two configurations can be attributed to the
+configuration rather than to a change of application. Every JVM configuration
+is run in three independent forks, each with five warmup and five measurement
+iterations of five seconds, and the forks are the unit of repetition. Where a
+batch is compared with another batch, the comparison is made within the batch
+first, and Section~\ref{sec:variability} then quantifies how much the batch
+itself matters.
+
+\subsection{Platform and workload}
+\label{sec:workload}
+
+\begin{table*}[t]
+\centering
+\caption{Experimental platform and the two workloads. The JVM and CPython
+workloads have the same shape but not the same object representation, so their
+throughput numbers are not comparable.}
+\label{tab:platform}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}p{1.05in}p{1.75in}p{2.20in}@{}}
+\toprule
+Item & Setting & Notes \\
+\midrule
+Processor, memory & Intel Core i9-14900HX, 15.73 GiB & 24 cores, 32 logical; Windows 11 (10.0.26300) \\
+Java, Python & Oracle JDK 17.0.4.1; CPython 3.13.9 & ZGC in this JDK is non-generational \\
+Harness & JMH 1.37 \cite{jmh}, throughput mode & single thread, \texttt{-prof gc} \\
+JVM settings & \texttt{-Xms}=\texttt{-Xmx}, \texttt{-Xlog:gc*} & 256, 512, 1024, 2048 MiB \\
+Repetition & 3 forks, 5 warmup, 5 measurement & 5 s per iteration \\
+Allocation workload & \texttt{byte[1024]} per operation & 65{,}536-entry ring; 1040 B/op measured \\
+Retention workload & same ring, 0/25/100\% entering & ratio of new objects, not measured survival \\
+Cycle workload (Python) & 100{,}000 self-referential objects & \texttt{gc.callbacks} timing, thresholds (2000, 10, 10) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:platform} lists the platform. The JVM workload is a
+single-threaded loop that allocates a 1024-byte array and stores it into a ring
+of 65{,}536 references, replacing the entry that is 65{,}536 allocations old.
+The ring holds about 64 MiB of live data and every object lives for at least
+65{,}536 allocations; JMH's GC profiler measures 1040 bytes per operation,
+including the array header. The retention workload (\texttt{LifetimeBenchmark})
+uses the same ring but sends only the first $r$ of every 100 new objects into
+it, with $r \in \{0, 25, 100\}$. The ratio counts new objects that
+\emph{enter} the ring, not the fraction that survives collection, which we do
+not measure directly. The Python workload allocates \texttt{bytearray(1024)} in
+the same pattern, and the Python cycle workload creates 100{,}000 objects whose
+only reference is to themselves.
+
+\subsection{Measurement method}
+\label{sec:method}
+
+Throughput is JMH's primary metric with its 99.9\% confidence interval. Pause
+and stall durations come from the JVM's unified GC log: for G1 we count
+\texttt{Pause Young}, \texttt{Pause Remark}, and \texttt{Pause Cleanup}; for
+ZGC the \texttt{Pause Mark Start}, \texttt{Pause Mark End}, and \texttt{Pause
+Relocate Start} phases, and separately the \texttt{Allocation Stall} records.
+Percentiles use the nearest-rank method, with the median for p50, over the
+pooled events of a configuration's three forks.
+
+We adjusted the raw log in two ways. An event that straddles a window boundary is
+attributable to neither side, so we accept only events entirely inside a window
+and at least 10 ms from both ends. Because the log also covers startup,
+class loading, JIT compilation, and warmup, we instrumented JMH for the 512 MiB
+rerun with a profiler that writes the JVM uptime at each iteration boundary. We
+then aligned the log with those markers, so that only the five measurement
+iterations of each fork contribute. For earlier batches the window is the last
+25 s of each fork; Section~\ref{sec:variability} shows that the shares computed
+this way agree with the marked window to within a percentage point.
+
+JMH's \texttt{gc.time} is not collector CPU time: for G1 it approximates the
+sum of the pauses, while for ZGC it counts the wall-clock duration of each
+concurrent cycle, including the time application threads ran. The two are
+therefore not comparable. The peak working set is a process statistic that
+includes code, metaspace, and stacks, is sampled every 0.1 s, and for ZGC is
+inflated by multi-mapping.
+
+\subsection{Heap capacity}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\caption{Heap sweep on 25 November (three forks per configuration). Throughput
+is the JMH mean with its 99.9\% confidence interval. Pause and stall figures
+are pooled over the last 25 s of each fork, which is the measurement window.
+``Share'' is the summed duration divided by the window length; for ZGC the
+stop-the-world share and the allocation-stall share are separate, and the two
+must not be added because they can overlap.}
+\label{tab:heapsweep}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+Heap & Collector & Throughput & Pause p50 / p99 & STW share & Stall share & Marking \\
+(MiB) & & (M ops/s) & (ms) & (\%) & (\%) & cycles/fork \\
+\midrule
+256  & G1  & 4.37 $\pm$ 0.48 & 1.44 / 5.92   & 52.3 & ---  & 1189 \\
+     & ZGC & 5.64 $\pm$ 0.07 & 0.004 / 0.022 & 0.05 & 51.4 & --- \\
+512  & G1  & 3.61 $\pm$ 0.29 & 6.12 / 12.29  & 50.3 & ---  & 275 \\
+     & ZGC & 9.23 $\pm$ 0.13 & 0.004 / 0.023 & 0.04 & 28.1 & --- \\
+1024 & G1  & 7.48 $\pm$ 0.32 & 10.84 / 12.43 & 14.9 & ---  & 0 \\
+     & ZGC & 12.02 $\pm$ 0.14 & 0.005 / 0.021 & 0.04 & 9.5 & --- \\
+2048 & G1  & 7.83 $\pm$ 0.50 & 11.19 / 13.32 & 7.6 & ---  & 0 \\
+     & ZGC & 12.89 $\pm$ 0.67 & 0.007 / 0.025 & 0.02 & 0.0 & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_heap.pdf}
+\caption{Heap sweep. (a) Throughput of the allocation workload; filled symbols
+are the 25 November sweep with their 99.9\% confidence intervals, open symbols
+are the 512 and 1024 MiB configurations re-run in four later batches on the
+same machine, and show how much the absolute level moves between batches.
+(b) The share of the measurement window during which the benchmark thread was
+stopped by G1, or waiting for memory in ZGC. ZGC's stop-the-world share is
+0.02--0.05\% throughout and is invisible at this scale.}
+\label{fig:heap}
+\end{figure*}
+
+Table~\ref{tab:heapsweep} and Figure~\ref{fig:heap} answer RQ1 for the heap
+dimension. ZGC's throughput rises monotonically, from 5.64 to 12.89 M ops/s,
+because a larger heap lengthens the interval between cycles without lengthening
+the concurrent work. Marking is proportional to the live set, which the
+workload holds at about 64 MiB, not to the heap size. G1 does not rise
+monotonically: 4.37, 3.61, 7.48, 7.83. The dip at 512 MiB is a G1 property, not
+noise. At 256 and 512 MiB it spends 52.3\% and 50.3\% of the window in
+stop-the-world pauses. The old generation is also under pressure: a concurrent
+marking cycle ran 1189 and 275 times per fork, and the median occupancy of old
+regions after a collection was 59\% and 40\% of the heap. At 1024 and 2048 MiB
+the young generation absorbs the live set, no marking cycle runs, the pause
+share falls to 14.9\% and 7.6\%, and throughput nearly doubles. The crossover
+is the point at which the 64 MiB live set stops dominating the young
+generation, not a property of the collector alone.
+
+G1's median pause \emph{grows} with the heap, from 1.44 ms to 11.19 ms, because
+a larger eden gives each young collection more surviving data to evacuate,
+while the number of collections falls from roughly 5500 to 170 per fork. Total
+pause time falls, so throughput rises, but a single pause becomes more
+expensive: at 2 GiB the median G1 pause is comparable to the 10 ms that ZGC
+promises never to exceed. ZGC's pauses are 21--25 microseconds at the 99th
+percentile regardless of heap size, consistent with the design claim that its
+stop-the-world phases are limited to root scanning \cite{jep333}.
+
+A comparison of pauses alone would miss the stall share in
+Table~\ref{tab:heapsweep}. At 256 MiB, ZGC's stop-the-world share is 0.05\%,
+three orders of magnitude below G1's 52.3\%, yet its benchmark thread was
+\emph{waiting} for memory during 51.4\% of the same window. The collector could
+not free pages fast enough, and the thread stalled 2383 times per fork. The
+waiting is not a pause, and other threads would have continued, but for this
+single-threaded workload the application's lost time is nearly identical to
+G1's. ZGC's advantage appears as the heap grows: the stall share falls to
+28.1\%, 9.5\%, and zero while G1's pause share falls more slowly. The two
+collectors differ most at small heaps, where headroom is short.
+
+\subsection{Object lifetime and retention}
+\label{sec:retention}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_retention.pdf}
+\caption{Retention experiment. The horizontal axis is the percentage of new
+objects that enter the 65{,}536-entry ring. (a, b) Throughput at 512 and
+1024 MiB; (c, d) the share of the measurement window in which the benchmark
+thread was stopped (G1) or waiting for memory (ZGC). The 512 MiB G1 curve
+loses half of its throughput as retention rises, while the same workload at
+1024 MiB and both ZGC curves stay nearly flat.}
+\label{fig:retention}
+\end{figure*}
+
+Figure~\ref{fig:retention} answers RQ2. At 512 MiB, G1's throughput falls from
+13.99 to 9.86 to 7.01 M ops/s as the retention ratio goes from 0\% to 25\% to
+100\%, a loss of 50\%, while its pause share rises from 3.1\% to 29.0\% to
+49.5\%. At 1024 MiB the same collector loses only 14\% (13.90, 12.10, 12.00),
+and the pause share rises only to 13.7\%. ZGC is nearly flat at both heap
+sizes: 9.27, 9.09, 9.34 at 512 MiB and 12.07, 11.49, 12.17 at 1024 MiB, with an
+allocation-stall share between 8.7\% and 30.3\%.
+
+The GC log shows the mechanism. The ring is pre-filled with 65{,}536 arrays
+during setup and holds about 64 MiB of live data. An object that enters the
+ring is overwritten when the ring wraps, after 65{,}536 further insertions. At
+25\% retention only one allocation in four inserts an object, so the same
+interval spans 262{,}144 allocations, or about 256 MiB; at 100\% it spans
+65{,}536 allocations, or about 64 MiB. At 0\% no new object enters the ring,
+and the only long-lived workload data is the pre-filled ring.
+
+G1 sizes its eden adaptively; the median eden capacity observed in the logs was
+307, 152, and 57 regions (of 1 MiB) at retention 0, 25, and 100\% at the 512 MiB
+heap. At 0\% retention the new objects die in the nursery, no object is
+promoted, and the old generation stays at a median of 75 regions after
+collection. At 25\% the 256 MiB lifetime exceeds the 152 MiB eden, so retained
+objects are promoted. Because only a quarter of allocations enter the ring, the
+old generation stays at a median of 163 regions after collection and G1 runs
+305 marking cycles per fork. At 100\% the 64 MiB lifetime also exceeds the
+57 MiB eden, every object is promoted, the old generation grows to a median of
+205 regions, and G1 runs 541 marking cycles per fork. The two effects act in
+opposite directions. The 25\% case keeps each retained object four times
+longer, but retains a quarter as many, so its cost lies between the other two.
+Objects that are short-lived relative to the heap, though not to the program,
+are promoted, and that turns a nursery collection into an old-generation
+problem.
+
+At 1024 MiB the eden capacity is 543--614 regions in all three retention
+configurations, larger than the longest lifetime (about 256 MiB at 25\%
+retention), so a retained object dies in the nursery before the next young
+collection. No marking cycle runs, and throughput is flat. The same collector,
+the same objects, and the same retention ratio therefore produce a 50\% loss at
+one heap size and a 14\% loss at another. A generational collector's
+performance is a function of the ratio between object lifetime and nursery
+capacity, not of lifetime alone; the retention ratio sets both the lifetime and
+the fraction of objects that have it. The weak generational hypothesis is a
+statement about that ratio, and a workload can violate it either by making
+objects long-lived or by making the nursery small.
+
+ZGC in JDK 17 has no nursery, so the experiment isolates the effect of the
+generational organisation. Every cycle considers the whole heap, the cost of a
+cycle is proportional to the live set, and the live set is 64 MiB regardless of
+the retention ratio. Its throughput is therefore flat, and its cost appears as
+a nearly constant allocation-stall share. The trade is visible in isolation
+here: the non-generational collector is insensitive to the lifetime
+distribution, and it pays for that insensitivity by doing the same work on
+every cycle even when most objects are dead.
+
+\subsection{Pauses, stalls, and the shape of a cycle}
+\label{sec:timeline}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_timeline.pdf}
+\caption{A 250 ms window of the 512 MiB rerun, drawn from the GC log with the
+iteration markers as the time origin. Each row is one kind of event; the
+bottom row of each block is the benchmark thread, green while it runs and
+white while it is stopped (G1) or stalled (ZGC). ZGC's stop-the-world phases
+are drawn as ticks because each lasts 4--15 microseconds, thinner than a
+plotted line.}
+\label{fig:timeline}
+\end{figure*}
+
+Figure~\ref{fig:timeline} answers RQ3 qualitatively and shows why the
+aggregate numbers look as they do. In the G1 window, 21 young collections
+occur in 250 ms, each stopping the thread for 2--7 ms, with a concurrent
+marking cycle and its Remark and Cleanup pauses interleaved every 60--70 ms.
+The application therefore runs in slices of 5--10 ms separated by pauses of
+2--7 ms, which is the 49\% pause share of Table~\ref{tab:heapsweep}. In the ZGC
+window, five cycles occur, each with three stop-the-world phases of 4--15
+microseconds. The thread is stopped for about 110 microseconds in total (0.04\%
+of the window), and the visible interruptions are the stall intervals of
+2--13 ms during which it waits for a page. The cycles themselves are 8--19 ms
+long, of which marking is 4--14 ms.
+
+The two collectors lose the same order of magnitude of application time by
+opposite mechanisms: G1 stops the thread often and briefly, ZGC lets it run and
+then makes it wait. For an interactive application the difference is that G1's
+interruptions are \emph{pauses} visible to every thread, whereas ZGC's are
+waits that one allocating thread experiences and others can overlap. For
+throughput, the difference is that ZGC's concurrent phases consume processor
+time in parallel with the application.
+
+\subsection{Footprint}
+\label{sec:memory}
+
+The peak working set was measured in a separate batch. G1's footprint tracks
+the heap plus a modest overhead: 317 MiB at a 256 MiB heap, 591 at 512, 1123 at
+1024, and 1840 at 2048, that is, 1.24, 1.16, 1.10, and 0.90 times the
+configured heap. ZGC's is 744, 1562, 2942, and 4025 MiB, or 2.90, 3.05, 2.87,
+and 1.97 times the heap. The ratio near three at 512 and 1024 MiB comes from
+the three virtual mappings described in Section~\ref{sec:zgc}; it is not
+evidence that ZGC consumes three times the physical memory. At 2048 MiB the
+ratio falls to 1.97 for a different reason: the live set does not grow with the
+heap, so the fraction of the heap that is actually touched falls, and the peak
+reflects touched pages rather than reserved address space.
+
+We report the numbers as an operator would see them and do not turn them into
+a ranking. ZGC's design requires address-space headroom and, in JDK 17, makes
+reported memory uninformative, while G1's reported memory is close to the heap
+but says nothing about physical pages. CPython's 92.5 MiB is not comparable,
+because it has no heap limit.
+
+\subsection{The CPython cycle collector}
+\label{sec:cpython-results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_cpython.pdf}
+\caption{Cycle-collection events in CPython. (a) Every event of the four runs;
+the black bar is the median. Generation-1 collections, marked with an open
+circle, are the four events that also examine the older generation. (b) The
+same data as empirical cumulative distributions; the three runs of
+27 November are nearly identical, and the 25 November run has a heavier tail.}
+\label{fig:cpython}
+\end{figure*}
+
+Figure~\ref{fig:cpython} reports the cycle collector. Creating 100{,}000
+self-referential objects triggers 50 automatic collections, 46 of generation~0
+and 4 of generation~1, which together report 99{,}988 collected objects. The
+per-event duration is 0.07--0.10 ms at the median and at most 0.154 ms. The
+three repeated runs agree to within 0.005 ms at the median, and the 25 November
+run has a heavier tail, with a p99 of 0.154 ms against 0.076--0.145 ms. The
+creation itself takes 6.5--9.3 ms, so the cycle collector's contribution is
+small relative to the allocation work, and the cost per object is under 0.05
+microseconds.
+
+The measurement has limits: the callback timer brackets the collector but includes the
+Python-level callback, so it is an upper bound that excludes the
+reference-counting deallocations the collected objects trigger. With 50
+events, the nearest-rank p99 is the largest observation. The experiment shows
+that the mechanism works and that its cost is small at this scale; it does not
+characterise the tail.
+
+A separate check tests the mechanism without timing it. With automatic
+collection disabled, 10{,}000 self-referential objects are created and a weak
+reference to one of them is kept. Before the manual collection the weakly
+referenced object is alive, because each object's reference count is one (its
+own field) and the count never reaches zero. After \texttt{gc.collect(2)} the
+weak reference is dead and the collector reports 10{,}000 collected objects in
+0.613 ms. The objects were unreachable from the roots the whole time, and only
+the tracing cycle collector could determine it. Pure reference counting fails
+on exactly this case (Section~\ref{sec:refcount}), and the runtime supplies the
+remedy.
+
+\subsection{Batch-to-batch variability}
+\label{sec:variability}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_variability.pdf}
+\caption{Throughput of the 512 MiB configurations across six batches on the
+same machine, one point per fork or per Python process (G1 and ZGC: three
+forks; CPython: three processes). The shaded batch is excluded from the
+throughput analysis: one of its Python iterations took 3501 s instead of 5 s,
+which indicates that the machine was suspended during the run. The within-batch
+spread is small; the between-batch spread reaches a factor of two.}
+\label{fig:variability}
+\end{figure*}
+
+Figure~\ref{fig:variability} limits what the other figures can show. The same
+512 MiB G1 configuration measured 3.61 M ops/s in the heap sweep, 7.01 in the
+two interleaved batches, 7.01 in the retention batch, 5.41 in the marked rerun,
+and 3.78 in the working-set batch; ZGC measured 9.23, 9.34, 9.34, 9.10, and
+5.44 in the same batches. The within-batch spread is small (three forks of one
+configuration typically agree to within 1\%), but the between-batch spread is a
+factor of 1.9 for G1 and 1.7 for ZGC.
+
+The evidence points to the machine's speed, not to the collectors' relative
+performance. The G1 pause share at 512 MiB is 50.3\% in the heap sweep, 49.7\% and
+49.8\% in the interleaved batches, 49.5\% in the retention batch, and 48.8\% in
+the marked rerun. The collector stopped the application for the same fraction
+of the time in every batch, while the absolute duration of the pauses and the
+throughput moved together by a factor of two. The working-set batch gives the
+reason: one of its Python iterations reports an elapsed time of 3501 s for work
+that takes 5 s. The machine was therefore suspended for about an hour in the
+middle of the batch, and the JVM results collected before and after the
+suspension are depressed.
+
+Absolute throughput is therefore comparable only within a batch, while a ratio
+of durations measured in the same window (the pause share, the stall share, the
+occupancy after a collection) held within a percentage point across batches.
+Cross-batch claims are therefore made only in those terms. The two interleaved
+batches, which ran the runtimes in rotating order, reproduce each other to
+within 0.5\%.
